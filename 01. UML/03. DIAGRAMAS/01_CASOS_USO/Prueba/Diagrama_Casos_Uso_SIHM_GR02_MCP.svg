@@ -1,0 +1,178 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="171mm" xmlns="http://www.w3.org/2000/svg" height="150mm" version="1.1" viewBox="0 0 647 570" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <a target="_parent" xlink:href="#6EDFA8B5-0E19-48DA-AA25-CC7FD5C1F0B6">
+      <polyline fill="none" points="359,285 359,344" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#9667BF5A-97FD-4167-9DCE-4237047ABAE9">
+      <polyline fill="none" points="392,245 432,245" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#423DA1BB-22DC-424C-9935-36EA656BDF9F">
+      <path d="M392,244 L456,244 A8,8 0 0,0 464,236 L464,101" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#DAC7F14C-7612-45C9-8B25-DBB916D26020">
+      <path d="M326,242 L247,242 A8,8 0 0,1 239,234 L239,75" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#7A092DA2-EA59-4CB9-ACA7-B95D585676D4">
+      <polyline fill="none" points="326,243 176,243" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#97572A70-EFC6-4015-A731-85F479D57249">
+      <path d="M365,285 L365,381 A8,8 0 0,1 357,389 L192,389" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#32A35E8A-ED9F-47CB-A8C5-C6C0CA19317B">
+      <polyline fill="none" points="209,469 209,394" stroke="#800000" stroke-width="1"/>
+      <polyline fill="none" points="209,383 209,249" stroke="#800000" stroke-width="1"/>
+      <path d="M209,394 A5,5 0 0,0 214,389" fill="none" stroke="#800000" stroke-width="1"/>
+      <line x1="214" x2="214" y1="389" y2="389" stroke="#800000" stroke-width="1"/>
+      <path d="M214,389 A5,5 0 0,0 209,383" fill="none" stroke="#800000" stroke-width="1"/>
+      <path d="M209,238 L209,238 L233,238" fill="none" stroke="#800000" stroke-width="1"/>
+      <path d="M209,249 A5,5 0 0,0 214,244" fill="none" stroke="#800000" stroke-width="1"/>
+      <line x1="214" x2="214" y1="244" y2="244" stroke="#800000" stroke-width="1"/>
+      <path d="M214,244 A5,5 0 0,0 209,238" fill="none" stroke="#800000" stroke-width="1"/>
+      <polyline fill="none" points="244,238 326,238" stroke="#800000" stroke-width="1"/>
+      <path d="M244,238 A5,5 0 0,0 239,233" fill="none" stroke="#800000" stroke-width="1"/>
+      <line x1="239" x2="239" y1="233" y2="233" stroke="#800000" stroke-width="1"/>
+      <path d="M239,233 A5,5 0 0,0 233,238" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#7920F1D7-537B-420C-A3A2-D91AF624ECAA">
+      <polyline fill="none" points="524,495 524,251" stroke="#800000" stroke-width="1"/>
+      <path d="M524,240 L524,236 L392,236" fill="none" stroke="#800000" stroke-width="1"/>
+      <path d="M524,251 A5,5 0 0,0 529,245" fill="none" stroke="#800000" stroke-width="1"/>
+      <line x1="529" x2="529" y1="245" y2="245" stroke="#800000" stroke-width="1"/>
+      <path d="M529,245 A5,5 0 0,0 524,240" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#17A67D5C-402B-4D02-97F9-54F81B1D4814">
+      <polyline fill="none" points="432,246 214,246" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M203,246 L122,246 A8,8 0 0,0 114,254 L114,352" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M214,246 A5,5 0 0,0 209,241" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <line x1="209" x2="209" y1="241" y2="241" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M209,241 A5,5 0 0,0 203,246" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="418,250 432,246 418,242" stroke="#800000" stroke-width="1"/>
+      <text x="114" y="249" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#46DAA4DB-66BD-4BBD-B48B-91837AF611A4">
+      <polyline fill="none" points="239,75 239,233" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M239,252 L239,377 A8,8 0 0,1 231,385 L214,385" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M239,252 A5,5 0 0,0 244,246" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <line x1="244" x2="244" y1="246" y2="238" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M244,238 A5,5 0 0,0 239,233" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="203,385 192,385" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M214,385 A5,5 0 0,0 209,379" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <line x1="209" x2="209" y1="379" y2="379" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M209,379 A5,5 0 0,0 203,385" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="243,89 239,75 235,89" stroke="#800000" stroke-width="1"/>
+      <text x="239" y="395" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#4833AF0B-00F7-4386-8509-02EB9FEB36A8">
+      <path d="M539,209 L539,163 A8,8 0 0,0 531,155 L474,155 A8,8 0 0,1 466,147 L466,101" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="535,196 539,209 543,196" stroke="#800000" stroke-width="1"/>
+      <text x="502" y="158" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#15DCB5ED-58D1-42B1-B298-903961CCBEB6">
+      <polyline fill="none" points="239,75 239,233" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M239,246 L239,246 L214,246" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M239,246 A5,5 0 0,0 244,241" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <line x1="244" x2="244" y1="241" y2="238" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M244,238 A5,5 0 0,0 239,233" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="203,246 176,246" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M214,246 A5,5 0 0,0 209,241" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <line x1="209" x2="209" y1="241" y2="241" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <path d="M209,241 A5,5 0 0,0 203,246" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="243,89 239,75 235,89" stroke="#800000" stroke-width="1"/>
+      <text x="238" y="256" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#4FBA8344-FB86-4106-A668-2159E073082F">
+      <defs>
+         <linearGradient id="Gradient1" x1="0%" x2="100%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffffff"/>
+            <stop offset="95%" stop-color="#804040"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="359" cy="230" rx="8" ry="8" fill="url(#Gradient1)" stroke="#800000" stroke-width="2"/>
+      <line x1="359" x2="359" y1="238" y2="254" stroke="#800000" stroke-width="2"/>
+      <line x1="343" x2="375" y1="246" y2="246" stroke="#800000" stroke-width="2"/>
+      <line x1="343" x2="359" y1="270" y2="254" stroke="#800000" stroke-width="2"/>
+      <line x1="375" x2="359" y1="270" y2="254" stroke="#800000" stroke-width="2"/>
+      <text x="358" y="281" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">Cliente</text>
+   </a>
+   <a target="_parent" xlink:href="#221AC2F5-B07D-403A-AE6D-0C8BB4D52C49">
+      <defs>
+         <linearGradient id="Gradient2" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="358" cy="381" rx="69" ry="36" fill="url(#Gradient2)" stroke="#800000" stroke-width="2"/>
+      <text x="358" y="384" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">CU-001 Iniciar sesión</text>
+   </a>
+   <a target="_parent" xlink:href="#76830D13-E607-4E59-89F4-029997CC3657">
+      <defs>
+         <linearGradient id="Gradient3" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="539" cy="246" rx="106" ry="36" fill="url(#Gradient3)" stroke="#800000" stroke-width="2"/>
+      <text x="461" y="249" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-002 Ingresar datos del cliente</text>
+   </a>
+   <a target="_parent" xlink:href="#3DD4E580-0D20-4EC8-90B7-EB474DBB30B2">
+      <defs>
+         <linearGradient id="Gradient4" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="463" cy="64" rx="110" ry="36" fill="url(#Gradient4)" stroke="#800000" stroke-width="2"/>
+      <text x="383" y="67" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-003 Adjuntar fotografía de perfil</text>
+   </a>
+   <a target="_parent" xlink:href="#91E6CC78-3773-4980-9680-450D671DAEDA">
+      <defs>
+         <linearGradient id="Gradient5" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="239" cy="38" rx="105" ry="36" fill="url(#Gradient5)" stroke="#800000" stroke-width="2"/>
+      <text x="162" y="41" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-004 Configurar helado y cono</text>
+   </a>
+   <a target="_parent" xlink:href="#57749A78-0EFA-49C3-99FC-C4FD25632FC8">
+      <defs>
+         <linearGradient id="Gradient6" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="88" cy="246" rx="86" ry="36" fill="url(#Gradient6)" stroke="#800000" stroke-width="2"/>
+      <text x="89" y="249" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">CU-005 Seleccionar extras</text>
+   </a>
+   <a target="_parent" xlink:href="#B853DBD0-18D0-4CD3-8A7D-DD590D0BEC3B">
+      <defs>
+         <linearGradient id="Gradient7" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="112" cy="389" rx="79" ry="36" fill="url(#Gradient7)" stroke="#800000" stroke-width="2"/>
+      <text x="54" y="392" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-006 Registrar pedido</text>
+   </a>
+   <a target="_parent" xlink:href="#BB738940-FACA-4D00-9ECC-D00868DB4FD6">
+      <defs>
+         <linearGradient id="Gradient8" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="208" cy="506" rx="80" ry="36" fill="url(#Gradient8)" stroke="#800000" stroke-width="2"/>
+      <text x="150" y="509" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-007 Consultar pedido</text>
+   </a>
+   <a target="_parent" xlink:href="#17657E15-C343-4B66-AB90-EF6D279D0210">
+      <defs>
+         <linearGradient id="Gradient9" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="523" cy="532" rx="70" ry="36" fill="url(#Gradient9)" stroke="#800000" stroke-width="2"/>
+      <text x="523" y="535" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">CU-008 Cerrar sesión</text>
+   </a>
+</svg>

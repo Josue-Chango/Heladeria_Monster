@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="no" ?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="102mm" xmlns="http://www.w3.org/2000/svg" height="67mm" version="1.1" viewBox="0 0 388 255" xmlns:xlink="http://www.w3.org/1999/xlink">
+   <rect x="170" y="2" fill="#ffffff" width="128" height="251" stroke="#404040" stroke-width="4"/>
+   <text x="234" y="126" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">Sistema de Gestión de Pedidos - </text>
+   <text x="234" y="134" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">Heladería Master Monster</text>
+   <a target="_parent" xlink:href="#0440F26E-15D2-437C-9E94-13483E60AD0A">
+      <path d="M99,104 L137,104 A8,8 0 0,1 145,112 L145,226 A8,8 0 0,0 153,234 L199,234" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#FF8F39D8-499B-47D6-B572-EF620609053C">
+      <path d="M83,156 L83,197 A8,8 0 0,0 91,205 L199,205" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#A0590EFF-6B0E-4B96-BDFF-B00FCB29A153">
+      <path d="M99,101 L228,101 A8,8 0 0,1 236,109 L236,161" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#A6F4F91E-69BC-4A0A-A819-AC064C3C52AB">
+      <path d="M99,101 L137,101 A8,8 0 0,1 145,109 L145,134 A8,8 0 0,0 153,142 L199,142" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#A18772CA-DFA7-4454-A960-84BF76DA9D4C">
+      <path d="M99,97 L138,97 A7,7 0 0,1 145,104 L145,105 A7,7 0 0,0 152,112 L199,112" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#C0C6E11E-52A9-469A-BE5A-6D0194939411">
+      <path d="M99,94 L143,94 A6,6 0 0,0 149,88 L149,87 A6,6 0 0,1 155,81 L199,81" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#3BBDC8F0-C570-47BF-B4CD-E547A2EA66F8">
+      <path d="M86,65 L86,57 A7,7 0 0,1 93,50 L199,50" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#81D0AB78-BDE0-4FF5-B7D8-CADB056A74A6">
+      <path d="M99,88 L228,88 A8,8 0 0,0 236,80 L236,31" fill="none" stroke="#800000" stroke-width="1"/>
+   </a>
+   <a target="_parent" xlink:href="#A6C5FA9D-6324-41CB-81A1-65AD090AC273">
+      <path d="M273,81 L280,81 L280,204 L273,204" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="286,200 273,204 286,208" stroke="#800000" stroke-width="1"/>
+      <text x="280" y="145" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#0CC5DC67-3172-42D5-B865-8B62A4244D39">
+      <path d="M273,81 L281,81 A8,8 0 0,1 289,89 L289,134 A8,8 0 0,1 281,142 L273,142" fill="none" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="286,138 273,142 286,146" stroke="#800000" stroke-width="1"/>
+      <text x="289" y="115" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;include&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#30D36FCB-52A6-44CE-A227-4D1692DB9011">
+      <polyline fill="none" points="236,185 236,192" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="232,179 236,192 240,179" stroke="#800000" stroke-width="1"/>
+      <text x="235" y="191" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#7D1AE95E-5C72-4E10-A332-84E89989D6D1">
+      <polyline fill="none" points="236,123 236,131" stroke="#800000" stroke-width="1" stroke-dasharray="16,8"/>
+      <polyline fill="none" points="232,117 236,131 240,117" stroke="#800000" stroke-width="1"/>
+      <text x="236" y="130" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">&lt;&lt;extend&gt;&gt;</text>
+   </a>
+   <a target="_parent" xlink:href="#7D83F41E-16F1-4451-8DE2-CA86A5DCF506">
+      <defs>
+         <linearGradient id="Gradient1" x1="0%" x2="100%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffffff"/>
+            <stop offset="95%" stop-color="#804040"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="82" cy="78" rx="12" ry="12" fill="url(#Gradient1)" stroke="#800000" stroke-width="2"/>
+      <line x1="82" x2="82" y1="91" y2="116" stroke="#800000" stroke-width="2"/>
+      <line x1="57" x2="107" y1="104" y2="104" stroke="#800000" stroke-width="2"/>
+      <line x1="57" x2="82" y1="141" y2="116" stroke="#800000" stroke-width="2"/>
+      <line x1="107" x2="82" y1="141" y2="116" stroke="#800000" stroke-width="2"/>
+      <text x="82" y="152" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="middle">Cliente</text>
+   </a>
+   <a target="_parent" xlink:href="#E61C0707-6648-49D3-98A8-DF632C6EDC93">
+      <defs>
+         <linearGradient id="Gradient2" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="234" rx="36" ry="10" fill="url(#Gradient2)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="237" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-001 Iniciar sesión</text>
+   </a>
+   <a target="_parent" xlink:href="#0D2CE2FE-51F9-4DCB-AD51-84EA86D2604F">
+      <defs>
+         <linearGradient id="Gradient3" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="203" rx="36" ry="10" fill="url(#Gradient3)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="207" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-002 Ingresar datos del cliente</text>
+   </a>
+   <a target="_parent" xlink:href="#0E2B4F67-B7E5-45B7-B255-00B4EBC78D66">
+      <defs>
+         <linearGradient id="Gradient4" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="173" rx="36" ry="11" fill="url(#Gradient4)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="176" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-003 Adjuntar fotografía de perfil</text>
+   </a>
+   <a target="_parent" xlink:href="#12749326-262D-40DE-A6A9-4F3B4C7A90AF">
+      <defs>
+         <linearGradient id="Gradient5" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="142" rx="36" ry="10" fill="url(#Gradient5)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="145" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-004 Configurar helado y cono</text>
+   </a>
+   <a target="_parent" xlink:href="#731415B1-E0F6-4D56-9064-CA38B22AEB4E">
+      <defs>
+         <linearGradient id="Gradient6" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="111" rx="36" ry="10" fill="url(#Gradient6)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="115" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-005 Seleccionar extras</text>
+   </a>
+   <a target="_parent" xlink:href="#81DDEFFF-A9B4-499C-BDF2-A37AAF74EFED">
+      <defs>
+         <linearGradient id="Gradient7" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="81" rx="36" ry="11" fill="url(#Gradient7)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="84" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-006 Registrar pedido</text>
+   </a>
+   <a target="_parent" xlink:href="#5DC20818-7841-4E33-BB07-B483BC7E62C1">
+      <defs>
+         <linearGradient id="Gradient8" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="50" rx="36" ry="10" fill="url(#Gradient8)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="53" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-007 Consultar pedido</text>
+   </a>
+   <a target="_parent" xlink:href="#F80A2B11-B853-46C8-9201-D69BA3D93A71">
+      <defs>
+         <linearGradient id="Gradient9" x1="0%" x2="0%" y1="0%" y2="100%" gradientUnits="objectBoundingBox">
+            <stop offset="5%" stop-color="#ffcf9f"/>
+            <stop offset="95%" stop-color="#ffffff"/>
+         </linearGradient>
+      </defs>
+      <ellipse cx="236" cy="19" rx="36" ry="10" fill="url(#Gradient9)" stroke="#800000" stroke-width="2"/>
+      <text x="211" y="23" fill="#000000" font-size="8" font-family="'Arial Unicode MS','Arial'" text-anchor="start">CU-008 Cerrar sesión</text>
+   </a>
+</svg>
