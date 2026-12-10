@@ -1,0 +1,90 @@
+[
+  {
+    "cu": "CU-001",
+    "name": "Iniciar sesión",
+    "file": "AD_CU_001_Iniciar_sesion",
+    "nodes": 25,
+    "flows": 26,
+    "decisions": 5,
+    "trace": "RF-HEL-032, RF-HEL-034; RN-037 a RN-039; RNF-SEG-011 y RNF-SEG-012.",
+    "status": "OK",
+    "png_bytes": 159704
+  },
+  {
+    "cu": "CU-002",
+    "name": "Ingresar datos del cliente",
+    "file": "AD_CU_002_Ingresar_datos_del_cliente",
+    "nodes": 23,
+    "flows": 25,
+    "decisions": 5,
+    "trace": "RF-HEL-002 a RF-HEL-005, RF-HEL-034; RN-013 a RN-018 y RN-038.",
+    "status": "OK",
+    "png_bytes": 162920
+  },
+  {
+    "cu": "CU-003",
+    "name": "Adjuntar fotografía de perfil",
+    "file": "AD_CU_003_Adjuntar_fotografia_de_perfil",
+    "nodes": 27,
+    "flows": 28,
+    "decisions": 6,
+    "trace": "RF-HEL-006 a RF-HEL-009, RF-HEL-034; RN-019 a RN-022 y RN-029.",
+    "status": "OK",
+    "png_bytes": 175085
+  },
+  {
+    "cu": "CU-004",
+    "name": "Configurar helado y cono",
+    "file": "AD_CU_004_Configurar_helado_y_cono",
+    "nodes": 26,
+    "flows": 29,
+    "decisions": 6,
+    "trace": "RF-HEL-010 a RF-HEL-013, RF-HEL-016; RN-001, RN-002, RN-004, RN-007 y RN-024.",
+    "status": "OK",
+    "png_bytes": 182254
+  },
+  {
+    "cu": "CU-005",
+    "name": "Seleccionar extras",
+    "file": "AD_CU_005_Seleccionar_extras",
+    "nodes": 19,
+    "flows": 20,
+    "decisions": 4,
+    "trace": "RF-HEL-014 a RF-HEL-016, RF-HEL-034; RN-003, RN-005 a RN-007.",
+    "status": "OK",
+    "png_bytes": 140841
+  },
+  {
+    "cu": "CU-006",
+    "name": "Registrar pedido",
+    "file": "AD_CU_006_Registrar_pedido",
+    "nodes": 48,
+    "flows": 54,
+    "decisions": 12,
+    "trace": "RF-HEL-001 a RF-HEL-023, RF-HEL-034; RN-025 a RN-032 y RN-037 a RN-039.",
+    "status": "OK",
+    "png_bytes": 324469
+  },
+  {
+    "cu": "CU-007",
+    "name": "Consultar pedido",
+    "file": "AD_CU_007_Consultar_pedido",
+    "nodes": 25,
+    "flows": 29,
+    "decisions": 6,
+    "trace": "RF-HEL-024 a RF-HEL-031, RF-HEL-034; RN-006, RN-009, RN-010 y RN-033 a RN-038.",
+    "status": "OK",
+    "png_bytes": 172984
+  },
+  {
+    "cu": "CU-008",
+    "name": "Cerrar sesión",
+    "file": "AD_CU_008_Cerrar_sesion",
+    "nodes": 19,
+    "flows": 20,
+    "decisions": 4,
+    "trace": "RF-HEL-033, RF-HEL-034; RN-037, RN-039 y RNF-SEG-012.",
+    "status": "OK",
+    "png_bytes": 131340
+  }
+]
