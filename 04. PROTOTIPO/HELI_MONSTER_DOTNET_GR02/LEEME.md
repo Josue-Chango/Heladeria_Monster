@@ -57,6 +57,7 @@ HELI_MONSTER_DOTNET_GR02\
 | 007 | Catálogo  | CRUD de clientes (**tab page**: datos + cuenta de usuario) | `/Cliente` |
 | 008 | Seguridad | **Asignar perfiles** (listas AJAX)     | `/AsignarPerfil`    |
 | 009 | Seguridad | **Menú dinámico** (opciones a perfil)  | `/MenuDinamico`     |
+| 014 | Seguridad | CRUD de perfiles                       | `/Perfil`           |
 | 010 | Reportes  | **Factura del pedido** (tipo factura)  | `/Reporte/Factura?codigo=N` |
 | 011 | Reportes  | Reporte de pedidos                     | `/Reporte/Pedidos`  |
 | 012 | Reportes  | Reporte de catálogo                    | `/Reporte/Catalogo` |

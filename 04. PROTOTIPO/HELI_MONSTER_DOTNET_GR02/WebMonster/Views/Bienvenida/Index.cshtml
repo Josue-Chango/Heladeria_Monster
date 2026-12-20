@@ -3,6 +3,13 @@
     ViewBag.Title = "Bienvenida";
     List<OpcionMenu> accesos = ViewBag.Accesos as List<OpcionMenu> ?? new List<OpcionMenu>();
     List<Perfil> perfiles = ViewBag.Perfiles as List<Perfil> ?? new List<Perfil>();
+
+    // Nombre legible de la pestaña a la que pertenece cada opción.
+    var nombresSistema = new Dictionary<string, string>
+    {
+        { "P", "Pedidos" }, { "C", "Catálogo" }, { "S", "Seguridad" },
+        { "R", "Reportes" }, { "H", "Ayuda" }
+    };
 }
 <header class="encabezado">
     <div class="bienvenida">Menú dinámico &middot; opción 001</div>
@@ -38,11 +45,14 @@
     <div class="accesos">
         @foreach (OpcionMenu opcion in accesos)
         {
+            string nombreSistema = opcion.CodSistema != null
+                && nombresSistema.ContainsKey(opcion.CodSistema)
+                ? nombresSistema[opcion.CodSistema] : "";
             if (opcion.TieneEnlace())
             {
                 <a class="acceso" href="@Url.Content("~" + opcion.Enlace)">
                     <div class="nombre">@opcion.NombreOpcion</div>
-                    <div class="sistema">Opción @opcion.CodOpcion</div>
+                    <div class="sistema">@nombreSistema</div>
                 </a>
             }
             else
@@ -50,7 +60,7 @@
                 <a class="acceso futuro"
                    href="@Url.Action("EnDesarrollo", "MenuDinamico", new { modulo = opcion.NombreOpcion })">
                     <div class="nombre">@opcion.NombreOpcion</div>
-                    <div class="sistema">Módulo en desarrollo &middot; opción @opcion.CodOpcion</div>
+                    <div class="sistema">@nombreSistema &middot; en desarrollo</div>
                 </a>
             }
         }

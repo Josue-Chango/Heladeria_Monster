@@ -40,6 +40,7 @@ namespace WebMonster.Models
             // Seguridad
             mapa["008"] = "/AsignarPerfil";            // Asignación de perfiles
             mapa["009"] = "/MenuDinamico";             // Menú dinámico (permisos)
+            mapa["014"] = "/Perfil";                   // Mantenimiento de perfiles
             // Reportes
             mapa["010"] = "/Reporte/Factura";          // Factura del pedido
             mapa["011"] = "/Reporte/Pedidos";          // Reporte de pedidos
@@ -60,6 +61,7 @@ namespace WebMonster.Models
             mapa["007"] = "Administración de tablas básicas";
             mapa["008"] = "Administración de tablas básicas";
             mapa["009"] = "Administración de tablas básicas";
+            mapa["014"] = "Administración de tablas básicas";
             mapa["010"] = "Reportes";
             mapa["011"] = "Reportes";
             mapa["012"] = "Reportes";

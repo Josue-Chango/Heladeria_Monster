@@ -79,6 +79,9 @@ SELECT '012', 'R', N'Reporte de catálogo' WHERE NOT EXISTS (SELECT 1 FROM dbo.X
 /* Ayuda (sin módulo: pantalla "en desarrollo") */
 INSERT INTO dbo.XEOPC_OPCIO (XEOPC_CODIGO, XESIS_CODIGO, XEOPC_DESCRI)
 SELECT '013', 'H', N'Ayuda en línea' WHERE NOT EXISTS (SELECT 1 FROM dbo.XEOPC_OPCIO WHERE XEOPC_CODIGO = '013');
+/* Seguridad: mantenimiento de perfiles */
+INSERT INTO dbo.XEOPC_OPCIO (XEOPC_CODIGO, XESIS_CODIGO, XEOPC_DESCRI)
+SELECT '014', 'S', N'Mantenimiento de perfiles' WHERE NOT EXISTS (SELECT 1 FROM dbo.XEOPC_OPCIO WHERE XEOPC_CODIGO = '014');
 GO
 
 /* ---------------- 4. Opciones por perfil (XEOXP_OPCPE) ----------------
@@ -90,7 +93,7 @@ DECLARE @asignaciones TABLE (opcion CHAR(3), perfil CHAR(8));
 INSERT INTO @asignaciones VALUES
     ('001','ADMIN'),('002','ADMIN'),('003','ADMIN'),('004','ADMIN'),('005','ADMIN'),
     ('006','ADMIN'),('007','ADMIN'),('008','ADMIN'),('009','ADMIN'),('010','ADMIN'),
-    ('011','ADMIN'),('012','ADMIN'),('013','ADMIN'),
+    ('011','ADMIN'),('012','ADMIN'),('013','ADMIN'),('014','ADMIN'),
     ('001','CLIENTE'),('002','CLIENTE'),('003','CLIENTE'),('013','CLIENTE'),
     ('001','VENDE'),('002','VENDE'),('003','VENDE'),('010','VENDE'),
     ('011','VENDE'),('012','VENDE'),('013','VENDE');

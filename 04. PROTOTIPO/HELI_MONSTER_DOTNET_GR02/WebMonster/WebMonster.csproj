@@ -114,6 +114,7 @@
     <Compile Include="Controllers\ClienteController.cs" />
     <Compile Include="Controllers\AsignarPerfilController.cs" />
     <Compile Include="Controllers\MenuDinamicoController.cs" />
+    <Compile Include="Controllers\PerfilController.cs" />
     <Compile Include="Controllers\ReporteController.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
@@ -162,6 +163,7 @@
     <Content Include="Views\MenuDinamico\Gestionar.cshtml" />
     <Content Include="Views\MenuDinamico\MenuUsuario.cshtml" />
     <Content Include="Views\MenuDinamico\EnDesarrollo.cshtml" />
+    <Content Include="Views\Perfil\Index.cshtml" />
     <Content Include="Views\Reporte\Index.cshtml" />
     <Content Include="Views\Reporte\Factura.cshtml" />
     <Content Include="Views\Reporte\Pedidos.cshtml" />

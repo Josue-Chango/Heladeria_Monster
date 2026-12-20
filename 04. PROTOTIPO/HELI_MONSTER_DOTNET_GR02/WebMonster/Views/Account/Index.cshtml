@@ -21,7 +21,7 @@
             </div>
             <h1 id="tituloLogin">Inicio de sesión</h1>
             <p class="login-subtitle">
-                Sistema Integral de Heladería &middot; Tabla <strong>Cuenta</strong>
+                Sistema Integral de Heladería
             </p>
 
             @if (!string.IsNullOrEmpty(ViewBag.Error))
@@ -47,12 +47,6 @@
 
                 <button type="submit" class="btn-login">Ingresar</button>
             </form>
-
-            <p class="login-hint">
-                Ingrese con el <strong>usuario de acceso</strong> de su cuenta
-                (HECUE_USUARI). La contraseña se verifica contra el hash
-                PBKDF2 almacenado en la base sihm_gr02 (RNF-SEG-011).
-            </p>
         </section>
     </main>
 </body>

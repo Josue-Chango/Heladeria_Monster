@@ -1,0 +1,97 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Mantenimiento de perfiles";
+    Perfil perfil = ViewBag.Perfil as Perfil;
+    List<Perfil> perfiles = ViewBag.PerfilesLista as List<Perfil> ?? new List<Perfil>();
+    bool modoEdicion = ViewBag.ModoEdicion != null && (bool)ViewBag.ModoEdicion;
+    string codigoOriginal = ViewBag.CodigoOriginal as string ?? "";
+}
+<header class="encabezado">
+    <div class="bienvenida">Seguridad &middot; Mantenimiento de perfiles</div>
+    <div class="titulo">Mantenimiento de Perfiles</div>
+    <div class="texto">C&oacute;digo generado por el servidor a partir de la descripci&oacute;n</div>
+</header>
+
+@if (!string.IsNullOrEmpty(ViewBag.MensajeExito as string))
+{
+    <div class="alerta-exito" role="status">@ViewBag.MensajeExito</div>
+}
+@if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
+{
+    <div class="alerta-error" role="alert">@ViewBag.MensajeError</div>
+}
+
+<div class="crud-card">
+    <h2>@(modoEdicion ? "Editar perfil " + codigoOriginal : "Nuevo perfil")</h2>
+    <p class="texto-modulo">
+        Los perfiles reciben opciones en <a href="@Url.Action("Index", "MenuDinamico")">Men&uacute; Dinámico</a>
+        y se asignan a cuentas en <a href="@Url.Action("Index", "AsignarPerfil")">Asignaci&oacute;n de Perfiles</a>.
+    </p>
+    <form action="@Url.Action("Guardar")" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="codigoOriginal" value="@codigoOriginal" />
+        <div class="form-grid">
+            <div>
+                <label for="txtDescripcion">Descripci&oacute;n</label>
+                <input type="text" id="txtDescripcion" name="txtDescripcion" maxlength="100" required
+                       placeholder="Ej.: Dependiente de mostrador"
+                       value="@(perfil != null ? perfil.DescPerfil : "")" />
+            </div>
+            <div>
+                <label for="txtCodigo">C&oacute;digo (autom&aacute;tico)</label>
+                <input type="text" id="txtCodigo" class="campo-solo-lectura" readonly tabindex="-1"
+                       placeholder="Se genera al guardar"
+                       value="@(modoEdicion ? codigoOriginal : "")" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+                <label for="txtObservaciones">Observaciones (opcional)</label>
+                <input type="text" id="txtObservaciones" name="txtObservaciones" maxlength="200"
+                       value="@(perfil != null ? perfil.ObservacionesPerfil : "")" />
+            </div>
+        </div>
+        <div class="form-acciones">
+            <button type="submit" class="btn-guardar">Guardar</button>
+            <a class="btn-secundario" href="@Url.Action("Nuevo")">Limpiar</a>
+        </div>
+    </form>
+</div>
+
+<div class="crud-card" style="padding: 0; overflow-x: auto;">
+    <table class="tabla-datos">
+        <thead>
+            <tr>
+                <th style="width: 130px;">C&oacute;digo</th>
+                <th>Descripci&oacute;n</th>
+                <th>Observaciones</th>
+                <th style="width: 150px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (perfiles.Count == 0)
+            {
+                <tr><td colspan="4" class="tabla-vacia">No hay perfiles registrados.</td></tr>
+            }
+            @foreach (Perfil fila in perfiles)
+            {
+                <tr>
+                    <td><strong>@fila.CodPerfil</strong></td>
+                    <td>@fila.DescPerfil</td>
+                    <td>@fila.ObservacionesPerfil</td>
+                    <td>
+                        <div class="acciones-fila">
+                            <a class="editar" href="@Url.Action("Editar", new { codigo = fila.CodPerfil })">Editar</a>
+                            <form action="@Url.Action("Eliminar")" method="post"
+                                  onsubmit="return confirm('¿Eliminar el perfil @fila.CodPerfil (@fila.DescPerfil)?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="codigo" value="@fila.CodPerfil" />
+                                <button type="submit" class="eliminar">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
