@@ -82,7 +82,8 @@ namespace WebMonster.Controllers
                             codigo = opcion.CodOpcion,
                             nombre = opcion.NombreOpcion,
                             asignado = opcion.Asignado,
-                            enlace = opcion.Enlace
+                            enlace = opcion.Enlace,
+                            seccion = opcion.SeccionTexto
                         });
                     }
                     datos.Add(new

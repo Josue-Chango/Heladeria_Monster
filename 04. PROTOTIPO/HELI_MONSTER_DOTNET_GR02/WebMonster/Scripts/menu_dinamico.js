@@ -1,9 +1,9 @@
 /*
- * Pantalla «Agregar opciones a perfil» del Menú Dinámico (opción 009):
- * carga el árbol Sistema -> Opción por AJAX, dibuja un acordeón por
- * sistema con interruptores por opción y guarda los cambios con el token
- * anti-falsificación (ValidateAntiForgeryToken) generado por
- * @Html.AntiForgeryToken() en la vista.
+ * Pantalla «Opciones de perfil» (Seguridad): carga las opciones por AJAX y
+ * las dibuja como un TREEVIEW de tres categorías (Administración de tablas,
+ * Procesos y Reportes; las opciones sueltas van en «General») con
+ * interruptores por opción. Guarda los cambios con el token
+ * anti-falsificación (ValidateAntiForgeryToken) de la vista.
  */
 (function () {
     "use strict";
@@ -22,6 +22,14 @@
         mostrarEstado("No se encontró el token de protección; no se puede guardar.", "error");
     }
 
+    // Categorías del árbol en el orden en que deben aparecer.
+    var CATEGORIAS = [
+        { clave: "General", nombre: "General" },
+        { clave: "Administración de tablas básicas", nombre: "Administración de tablas" },
+        { clave: "Procesos", nombre: "Procesos" },
+        { clave: "Reportes", nombre: "Reportes" }
+    ];
+
     function obtenerToken() {
         var campo = document.querySelector('input[name="__RequestVerificationToken"]');
         return campo ? campo.value : null;
@@ -33,34 +41,34 @@
         mensaje.className = tipo === "error" ? "error" : "exito";
     }
 
-    function acordeon(sistema) {
-        var panel = document.createElement("div");
-        panel.className = "acordeon";
+    function escapar(texto) {
+        var div = document.createElement("div");
+        div.appendChild(document.createTextNode(texto == null ? "" : String(texto)));
+        return div.innerHTML;
+    }
 
-        var boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = "cabecera-sistema";
-        boton.innerHTML = "<span>" + escapar(sistema.nombre) +
-            "</span><span class=\"menu-flecha\">&#9654;</span>";
+    /* ---------- Treeview ---------- */
+    function categoria(codigo, nombre, opciones, abierta) {
+        var nodo = document.createElement("div");
+        nodo.className = "tv-categoria" + (abierta ? " tv-abierta" : "");
+
+        var cabecera = document.createElement("button");
+        cabecera.type = "button";
+        cabecera.className = "tv-cabecera";
+        cabecera.innerHTML = "<span class=\"tv-flecha\">&#9654;</span> " + escapar(nombre) +
+            " <span class=\"tv-contador\">" + opciones.length + "</span>";
 
         var cuerpo = document.createElement("div");
-        cuerpo.className = "cuerpo-sistema oculto";
+        cuerpo.className = "tv-cuerpo" + (abierta ? "" : " oculto");
 
-        boton.addEventListener("click", function () {
-            var cerrado = cuerpo.classList.contains("oculto");
-            document.querySelectorAll(".acordeon .cuerpo-sistema").forEach(function (otro) {
-                otro.classList.add("oculto");
-            });
-            document.querySelectorAll(".cabecera-sistema .menu-flecha").forEach(function (f) {
-                f.innerHTML = "&#9654;";
-            });
-            if (cerrado) {
-                cuerpo.classList.remove("oculto");
-                boton.querySelector(".menu-flecha").innerHTML = "&#9660;";
-            }
+        cabecera.addEventListener("click", function () {
+            nodo.classList.toggle("tv-abierta");
+            cuerpo.classList.toggle("oculto");
+            cabecera.querySelector(".tv-flecha").innerHTML =
+                cuerpo.classList.contains("oculto") ? "&#9654;" : "&#9660;";
         });
 
-        (sistema.opciones || []).forEach(function (opcion) {
+        (opciones || []).forEach(function (opcion) {
             var fila = document.createElement("div");
             fila.className = "opcion-interruptor";
 
@@ -85,15 +93,28 @@
             cuerpo.appendChild(fila);
         });
 
-        panel.appendChild(boton);
-        panel.appendChild(cuerpo);
-        return panel;
+        nodo.appendChild(cabecera);
+        nodo.appendChild(cuerpo);
+        return nodo;
     }
 
-    function escapar(texto) {
-        var div = document.createElement("div");
-        div.appendChild(document.createTextNode(texto == null ? "" : String(texto)));
-        return div.innerHTML;
+    function construirArbol(sistemas) {
+        contenedor.innerHTML = "";
+
+        // Aplanar todas las opciones de todos los sistemas/pestañas.
+        var porCategoria = {};
+        CATEGORIAS.forEach(function (cat) { porCategoria[cat.clave] = []; });
+        (sistemas || []).forEach(function (sistema) {
+            (sistema.opciones || []).forEach(function (opcion) {
+                var clave = porCategoria[opcion.seccion] ? opcion.seccion : "General";
+                porCategoria[clave].push(opcion);
+            });
+        });
+
+        CATEGORIAS.forEach(function (cat, indice) {
+            if (porCategoria[cat.clave].length === 0) return;
+            contenedor.appendChild(categoria(cat.clave, cat.nombre, porCategoria[cat.clave], indice === 1));
+        });
     }
 
     function cargarArbol(perfil) {
@@ -104,21 +125,15 @@
                 return respuesta.json();
             })
             .then(function (datos) {
-                contenedor.innerHTML = "";
                 if (!datos || datos.length === 0) {
                     contenedor.innerHTML = "<p class=\"texto-modulo\">No hay opciones registradas.</p>";
                     return;
                 }
-                datos.forEach(function (sistema) {
-                    contenedor.appendChild(acordeon(sistema));
-                });
-                // Abrir el primer acordeón por comodidad.
-                var primero = contenedor.querySelector(".acordeon .cabecera-sistema");
-                if (primero) primero.click();
+                construirArbol(datos);
             })
             .catch(function () {
                 contenedor.innerHTML = "<p class=\"texto-modulo\">No se pudieron cargar las opciones. "
-                    + "Revise SQL Server y las tablas de Seguridad.</p>";
+                    + "Revise la conexión con la base de datos.</p>";
             });
     }
 
@@ -139,7 +154,7 @@
                 return;
             }
             var marcados = [];
-            contenedor.querySelectorAll(".cuerpo-sistema input[type=\"checkbox\"]:checked")
+            contenedor.querySelectorAll(".tv-cuerpo input[type=\"checkbox\"]:checked")
                 .forEach(function (casilla) { marcados.push(casilla.dataset.codigo); });
 
             botonGuardar.disabled = true;
@@ -164,7 +179,7 @@
                 })
                 .catch(function () {
                     botonGuardar.disabled = false;
-                    mostrarEstado("No se pudieron guardar los cambios. Revise SQL Server.", "error");
+                    mostrarEstado("No se pudieron guardar los cambios. Revise la conexión.", "error");
                 });
         });
     }

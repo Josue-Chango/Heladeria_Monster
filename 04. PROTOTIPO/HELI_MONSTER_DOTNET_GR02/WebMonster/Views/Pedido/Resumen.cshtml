@@ -2,13 +2,42 @@
 @{
     ViewBag.Title = "Resumen del pedido";
 
-    // Solo recursos locales del aplicativo: rutas relativas seguras.
-    string rutaFoto = Model.Foto != null ? (Model.Foto.Ruta ?? "") : "";
+    // Fotografía del pedido; si no tiene, la de perfil del cliente.
+    string rutaFotoPedido = Model.Foto != null ? (Model.Foto.Ruta ?? "") : "";
+    string rutaFotoCliente = Model.FotoCliente ?? "";
+    string rutaFoto = !string.IsNullOrEmpty(rutaFotoPedido) ? rutaFotoPedido : rutaFotoCliente;
     bool fotoValida = System.Text.RegularExpressions.Regex.IsMatch(
         rutaFoto, @"^(fotos_clientes/)?[A-Za-z0-9][A-Za-z0-9_.\-]{0,99}$");
 }
 @section Estilos {
     <link href="@Url.Content("~/Content/pedidos.css")" rel="stylesheet" type="text/css" />
+    <style>
+        /* Imagen del monster a la derecha, grande y completa (con su texto) */
+        .resumen-con-imagen {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(240px, 340px);
+            gap: 22px;
+            align-items: stretch;
+        }
+        .imagen-monster {
+            background: var(--crema-oscura, #ffeed9);
+            border: 1px solid var(--borde, #eadfce);
+            border-radius: 14px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .imagen-monster img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        @@media (max-width: 860px) {
+            .resumen-con-imagen { grid-template-columns: 1fr; }
+            .imagen-monster { min-height: 200px; }
+        }
+    </style>
 }
 
 <header class="encabezado">
@@ -17,16 +46,11 @@
     <div class="texto">Datos de su pedido confirmado</div>
 </header>
 
-<div class="resumen-factura">
+<div class="resumen-factura" style="max-width: none;">
     <div class="resumen-cabecera">
-        <div style="display: flex; align-items: center; gap: 14px;">
-            <img src="@Url.Content("~/resources/monster_experiencia.jpeg")"
-                 alt="Heladería Master Monster"
-                 style="width: 96px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--borde, #eadfce);" />
-            <div>
-                <h1 style="margin: 0;">Pedido confirmado</h1>
-                <div class="eslogan">Heladería Master Monster &middot; SIHM GR02</div>
-            </div>
+        <div>
+            <h1>Pedido confirmado</h1>
+            <div class="eslogan">Heladería Master Monster &middot; SIHM GR02</div>
         </div>
         <div class="resumen-codigo">
             N.º de pedido
@@ -35,71 +59,79 @@
         </div>
     </div>
 
-    <div class="resumen-cuerpo">
-        <!-- Datos del cliente (RF-HEL-025) -->
-        <div class="bloque-resumen">
-            <h3>Datos del cliente</h3>
-            <div style="display: flex; gap: 14px; align-items: center;">
-                @if (fotoValida)
+    <div class="resumen-con-imagen">
+        <!-- Columna izquierda: datos -->
+        <div class="resumen-cuerpo" style="grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr); margin-top: 18px;">
+            <!-- Datos del cliente -->
+            <div class="bloque-resumen">
+                <h3>Datos del cliente</h3>
+                <div style="display: flex; gap: 14px; align-items: center;">
+                    @if (fotoValida)
+                    {
+                        <img class="foto-cliente" src="@Url.Content("~/resources/" + rutaFoto)" alt="Foto del cliente" />
+                    }
+                    else
+                    {
+                        <div class="foto-cliente marcador" aria-hidden="true">SIN FOTO</div>
+                    }
+                    <dl class="dl-datos">
+                        <dt>Nombre:</dt><dd>@Model.NombreCliente @Model.ApellidoCliente</dd>
+                        <dt>Correo:</dt><dd>@Model.CorreoCliente</dd>
+                        <dt>C&eacute;dula / Pasaporte:</dt><dd>@(string.IsNullOrWhiteSpace(Model.CedulaCliente) ? "Consumidor Final" : Model.CedulaCliente)</dd>
+                    </dl>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Observaciones))
                 {
-                    <img class="foto-cliente" src="@Url.Content("~/resources/" + rutaFoto)" alt="Foto del cliente" />
+                    <p class="ayuda-campo" style="margin-top: 12px;">
+                        <strong>Observaciones:</strong> @Model.Observaciones
+                    </p>
+                }
+            </div>
+
+            <!-- Datos del pedido -->
+            <div class="bloque-resumen">
+                <h3>Datos del pedido</h3>
+                <div class="eleccion-sabor">
+                    <img src="@Url.Content("~/resources/" + Model.HeladoImagen)" alt="@Model.HeladoNombre" />
+                    <div>
+                        <div class="titulo-mini">Sabor de helado</div>
+                        <div class="nombre-sabor">@Model.HeladoNombre</div>
+                        <div class="titulo-mini">@Model.HeladoCodRef</div>
+                    </div>
+                </div>
+                <div class="eleccion-sabor">
+                    <img src="@Url.Content("~/resources/" + Model.ConoImagen)" alt="@Model.ConoNombre" />
+                    <div>
+                        <div class="titulo-mini">Sabor de cono</div>
+                        <div class="nombre-sabor">@Model.ConoNombre</div>
+                        <div class="titulo-mini">@Model.ConoCodRef</div>
+                    </div>
+                </div>
+                <div class="titulo-mini" style="margin-top: 10px; font-size: 11.5px; color: #7a6a62; text-transform: uppercase;">
+                    Extras seleccionados
+                </div>
+                @if (Model.Extras != null && Model.Extras.Count > 0)
+                {
+                    <div class="extras-salida">
+                        @foreach (WebMonster.Models.OpcionCatalogo extra in Model.Extras)
+                        {
+                            <span class="chip-extra">
+                                <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
+                                @extra.Nombre
+                            </span>
+                        }
+                    </div>
                 }
                 else
                 {
-                    <div class="foto-cliente marcador" aria-hidden="true">SIN FOTO</div>
+                    <p class="sin-extras">El pedido no incluye extras.</p>
                 }
-                <dl class="dl-datos">
-                    <dt>Nombre:</dt><dd>@Model.NombreCliente @Model.ApellidoCliente</dd>
-                    <dt>Correo:</dt><dd>@Model.CorreoCliente</dd>
-                    <dt>C&eacute;dula / Pasaporte:</dt><dd>@(string.IsNullOrWhiteSpace(Model.CedulaCliente) ? "Consumidor Final" : Model.CedulaCliente)</dd>
-                </dl>
             </div>
-            @if (!string.IsNullOrEmpty(Model.Observaciones))
-            {
-                <p class="ayuda-campo" style="margin-top: 12px;">
-                    <strong>Observaciones:</strong> @Model.Observaciones
-                </p>
-            }
         </div>
 
-        <!-- Datos del pedido (RF-HEL-026, RF-HEL-027) -->
-        <div class="bloque-resumen">
-            <h3>Datos del pedido</h3>
-            <div class="eleccion-sabor">
-                <img src="@Url.Content("~/resources/" + Model.HeladoImagen)" alt="@Model.HeladoNombre" />
-                <div>
-                    <div class="titulo-mini">Sabor de helado</div>
-                    <div class="nombre-sabor">@Model.HeladoNombre</div>
-                    <div class="titulo-mini">@Model.HeladoCodRef</div>
-                </div>
-            </div>
-            <div class="eleccion-sabor">
-                <img src="@Url.Content("~/resources/" + Model.ConoImagen)" alt="@Model.ConoNombre" />
-                <div>
-                    <div class="titulo-mini">Sabor de cono</div>
-                    <div class="nombre-sabor">@Model.ConoNombre</div>
-                    <div class="titulo-mini">@Model.ConoCodRef</div>
-                </div>
-            </div>
-            <div class="titulo-mini" style="margin-top: 10px; font-size: 11.5px; color: #7a6a62; text-transform: uppercase;">
-                Extras seleccionados
-            </div>
-            @if (Model.Extras != null && Model.Extras.Count > 0)
-            {
-                <div class="extras-salida">
-                    @foreach (WebMonster.Models.OpcionCatalogo extra in Model.Extras)
-                    {
-                        <span class="chip-extra">
-                            <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
-                            @extra.Nombre
-                        </span>
-                    }
-                </div>
-            }
-            else
-            {
-                <p class="sin-extras">El pedido no incluye extras.</p>
-            }
+        <!-- Columna derecha: imagen del monster, grande y completa -->
+        <div class="imagen-monster">
+            <img src="@Url.Content("~/resources/monster_experiencia.jpeg")" alt="Heladería Master Monster" />
         </div>
     </div>
 

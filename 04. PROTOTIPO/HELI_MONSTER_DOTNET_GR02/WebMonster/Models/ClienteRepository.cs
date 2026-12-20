@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
@@ -13,16 +13,17 @@ namespace WebMonster.Models
     public class ClienteRepository
     {
         private const string SqlSeleccion =
-            "SELECT HECLI_CODIGO, HECLI_NOMBRE, HECLI_APELLI, HECLI_CORREO, HECLI_CEDULA, HECLI_FECREG " +
+            "SELECT HECLI_CODIGO, HECLI_NOMBRE, HECLI_APELLI, HECLI_CORREO, HECLI_CEDULA, HECLI_FECREG, HECLI_FOTO " +
             "FROM HECLI_CLIENTE";
 
         private const string SqlInsertar =
-            "INSERT INTO HECLI_CLIENTE (HECLI_CODIGO, HECLI_NOMBRE, HECLI_APELLI, HECLI_CORREO, HECLI_CEDULA, HECLI_FECREG) " +
-            "VALUES (@codigo, @nombre, @apellido, @correo, @cedula, GETDATE())";
+            "INSERT INTO HECLI_CLIENTE (HECLI_CODIGO, HECLI_NOMBRE, HECLI_APELLI, HECLI_CORREO, HECLI_CEDULA, HECLI_FECREG, HECLI_FOTO) " +
+            "VALUES (@codigo, @nombre, @apellido, @correo, @cedula, GETDATE(), @foto)";
 
         private const string SqlActualizar =
             "UPDATE HECLI_CLIENTE " +
-            "SET HECLI_NOMBRE = @nombre, HECLI_APELLI = @apellido, HECLI_CORREO = @correo, HECLI_CEDULA = @cedula " +
+            "SET HECLI_NOMBRE = @nombre, HECLI_APELLI = @apellido, HECLI_CORREO = @correo, HECLI_CEDULA = @cedula, " +
+            "HECLI_FOTO = CASE WHEN @foto IS NULL THEN HECLI_FOTO ELSE @foto END " +
             "WHERE HECLI_CODIGO = @codigo";
 
         private const string SqlEliminar =
@@ -131,6 +132,8 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
                 comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
                     (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
+                comando.Parameters.Add("@foto", SqlDbType.VarChar, 255).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Foto) ? null : cliente.Foto.Trim()) ?? DBNull.Value;
                 comando.ExecuteNonQuery();
             }
         }
@@ -154,6 +157,8 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
                 comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
                     (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
+                comando.Parameters.Add("@foto", SqlDbType.VarChar, 255).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Foto) ? null : cliente.Foto.Trim()) ?? DBNull.Value;
                 comando.ExecuteNonQuery();
             }
             return codigo;
@@ -169,6 +174,8 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
                 comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
                     (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
+                comando.Parameters.Add("@foto", SqlDbType.VarChar, 255).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Foto) ? null : cliente.Foto.Trim()) ?? DBNull.Value;
                 comando.Parameters.Add("@codigo", SqlDbType.BigInt).Value = cliente.Codigo;
                 return comando.ExecuteNonQuery() > 0;
             }
@@ -230,7 +237,8 @@ namespace WebMonster.Models
                 Apellido = Leer(lector, "HECLI_APELLI"),
                 Correo = Leer(lector, "HECLI_CORREO"),
                 Cedula = Leer(lector, "HECLI_CEDULA"),
-                FechaRegistro = Convert.ToDateTime(lector["HECLI_FECREG"])
+                FechaRegistro = Convert.ToDateTime(lector["HECLI_FECREG"]),
+                Foto = Leer(lector, "HECLI_FOTO")
             };
         }
 

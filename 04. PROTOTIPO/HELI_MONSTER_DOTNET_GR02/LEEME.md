@@ -64,9 +64,16 @@ HELI_MONSTER_DOTNET_GR02\
 | 013 | Ayuda     | Ayuda en línea (módulo en desarrollo)  | —                   |
 
 **Registro propio**: el login incluye «Regístrese aquí»: crea el cliente, su
-cuenta y el perfil de usuario por defecto en una sola transacción. El usuario
-se genera con las dos primeras letras del nombre + apellido
-(`jucalero`; si existe se incrementa: `jucalero2`, `jucalero3`...).
+cuenta y el perfil de usuario por defecto en una sola transacción, con foto de
+perfil opcional. El usuario se genera con las dos primeras letras del nombre +
+apellido (`jucalero`; si existe se incrementa: `jucalero2`, `jucalero3`...).
+
+**Mi cuenta**: opción del menú del usuario (junto a «Cerrar sesión») para que
+cada cuenta edite sus propios datos de facturación, su fotografía de perfil y
+su contraseña. El resumen y la factura muestran la foto del pedido y, si no
+tiene, la foto de perfil del cliente. Los códigos de perfil se generan con 5
+letras y la pantalla «Opciones de perfil» organiza las opciones en árbol por
+categorías (Administración de tablas, Procesos, Reportes).
 
 Los reportes se imprimen a PDF con `Ctrl+P → "Guardar como PDF"`, igual que en el
 proyecto de referencia (equivalente a las plantillas Jasper del proyecto Java).

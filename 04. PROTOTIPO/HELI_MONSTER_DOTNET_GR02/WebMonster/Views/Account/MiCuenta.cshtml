@@ -1,0 +1,135 @@
+@using WebMonster.Models
+@{
+    Layout = null;
+    Cliente cliente = ViewBag.Cliente as Cliente;
+    string rutaFoto = cliente != null && !string.IsNullOrEmpty(cliente.Foto) ? cliente.Foto : "";
+    bool fotoValida = System.Text.RegularExpressions.Regex.IsMatch(
+        rutaFoto, @"^(fotos_clientes/)?[A-Za-z0-9][A-Za-z0-9_.\-]{0,99}$");
+    var exito = TempData["MiCuentaExito"] as string;
+    var error = TempData["MiCuentaError"] as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi cuenta | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/pedidos.css")" rel="stylesheet" type="text/css" />
+    <style>
+        .marco-foto .previsualizacion { width: 110px; height: 110px; border-radius: 50%; object-fit: cover; }
+        .marco-foto .marcador { width: 110px; height: 110px; border-radius: 50%; }
+    </style>
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+
+    <header class="encabezado">
+        <div class="bienvenida">Mi cuenta</div>
+        <div class="titulo">Edición de mi cuenta</div>
+        <div class="texto">Actualice sus datos de facturación, su fotografía y su contraseña</div>
+    </header>
+
+    @if (!string.IsNullOrEmpty(exito))
+    {
+        <div class="alerta-exito" role="status">@exito</div>
+    }
+    @if (!string.IsNullOrEmpty(error))
+    {
+        <div class="alerta-error" role="alert">@error</div>
+    }
+
+    <main>
+        <section class="seccion-pedido">
+            <h2>Datos de mi cuenta</h2>
+            @{
+                WebMonster.Models.CuentaAutenticada cuentaSesion = Session["Cuenta"] as WebMonster.Models.CuentaAutenticada;
+            }
+            <p class="subtitulo">Usuario: <strong>@(cuentaSesion != null ? cuentaSesion.Usuario : "")</strong></p>
+            <form action="@Url.Action("ActualizarMiCuenta", "Account")" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div class="marco-foto">
+                    <img id="fotoPerfilImg" class="previsualizacion" alt="Foto de perfil"
+                         src="@(fotoValida ? Url.Content("~/resources/" + rutaFoto) : "")"
+                         style="@(fotoValida ? "" : "display: none;")" />
+                    <div id="fotoPerfilSf" class="marcador" style="@(fotoValida ? "display: none;" : "")">Sin foto</div>
+                    <div>
+                        <label for="fotoPerfilInput">Fotografía de perfil (JPG, PNG o WEBP, hasta 5 MB)</label>
+                        <input type="file" id="fotoPerfilInput" name="fotoPerfil"
+                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                        <p class="ayuda-campo">Si sube una imagen, reemplaza la actual. Es opcional.</p>
+                    </div>
+                </div>
+
+                <div class="datos-grid" style="margin-top: 10px;">
+                    <div>
+                        <label for="txtNombre">Nombre</label>
+                        <input type="text" id="txtNombre" name="txtNombre" maxlength="60" required
+                               value="@(cliente != null ? cliente.Nombre : "")" />
+                    </div>
+                    <div>
+                        <label for="txtApellido">Apellido</label>
+                        <input type="text" id="txtApellido" name="txtApellido" maxlength="60" required
+                               value="@(cliente != null ? cliente.Apellido : "")" />
+                    </div>
+                    <div>
+                        <label for="txtCorreo">Correo electr&oacute;nico</label>
+                        <input type="email" id="txtCorreo" name="txtCorreo" maxlength="120" required
+                               value="@(cliente != null ? cliente.Correo : "")" />
+                    </div>
+                    <div>
+                        <label for="txtDocumento">Cédula / Pasaporte (opcional)</label>
+                        <input type="text" id="txtDocumento" name="txtDocumento" maxlength="30"
+                               value="@(cliente != null ? cliente.Cedula : "")" />
+                    </div>
+                    <div>
+                        <label for="txtPasswordNueva">Contraseña nueva (opcional)</label>
+                        <input type="password" id="txtPasswordNueva" name="txtPasswordNueva" maxlength="64"
+                               autocomplete="new-password" />
+                    </div>
+                    <div>
+                        <label for="txtPasswordConfirmar">Confirmar contraseña</label>
+                        <input type="password" id="txtPasswordConfirmar" name="txtPasswordConfirmar" maxlength="64"
+                               autocomplete="new-password" />
+                    </div>
+                </div>
+                <div class="form-acciones">
+                    <button type="submit" class="btn-guardar">Guardar cambios</button>
+                    <a class="btn-secundario" href="@Url.Action("Index", "Bienvenida")">Cancelar</a>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <footer class="pie">
+        <span>Heladería Master Monster &middot; SIHM GR02</span>
+        <span>Sistema Integral de Heladería</span>
+    </footer>
+
+    <script src="@Url.Content("~/Scripts/menu_barra.js")" defer></script>
+    <script>
+        // Previsualización de la fotografía al elegir el archivo.
+        (function () {
+            "use strict";
+            var entrada = document.getElementById("fotoPerfilInput");
+            if (!entrada) return;
+            entrada.addEventListener("change", function () {
+                var imagen = document.getElementById("fotoPerfilImg");
+                var marcador = document.getElementById("fotoPerfilSf");
+                if (!entrada.files || !entrada.files[0]) return;
+                var lector = new FileReader();
+                lector.onload = function (evento) {
+                    if (imagen) {
+                        imagen.src = evento.target.result;
+                        imagen.style.display = "inline-block";
+                    }
+                    if (marcador) marcador.style.display = "none";
+                };
+                lector.readAsDataURL(entrada.files[0]);
+            });
+        })();
+    </script>
+</body>
+</html>

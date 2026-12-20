@@ -62,6 +62,9 @@ namespace WebMonster.Models
         public string CedulaCliente { get; set; }
         public FotoPedido Foto { get; set; }
 
+        /// <summary>Fotografía de perfil del cliente (HECLI_FOTO), usada si el pedido no tiene una.</summary>
+        public string FotoCliente { get; set; }
+
         public string HeladoNombre { get; set; }
         public string HeladoCodRef { get; set; }
         public string HeladoImagen { get; set; }

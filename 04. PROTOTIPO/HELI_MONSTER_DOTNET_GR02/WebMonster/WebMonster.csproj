@@ -124,6 +124,7 @@
     <Compile Include="Models\HashContrasena.cs" />
     <Compile Include="Models\GeneradorCodigos.cs" />
     <Compile Include="Models\GeneradorUsuario.cs" />
+    <Compile Include="Models\GuardadorFotos.cs" />
     <Compile Include="Models\CuentaAutenticada.cs" />
     <Compile Include="Models\CuentaListada.cs" />
     <Compile Include="Models\CuentaRepository.cs" />
@@ -153,6 +154,7 @@
     <Content Include="Views\Shared\_MenuDinamico.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
     <Content Include="Views\Account\Registro.cshtml" />
+    <Content Include="Views\Account\MiCuenta.cshtml" />
     <Content Include="Views\Bienvenida\Index.cshtml" />
     <Content Include="Views\Pedido\Index.cshtml" />
     <Content Include="Views\Pedido\Resumen.cshtml" />

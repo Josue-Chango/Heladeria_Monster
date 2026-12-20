@@ -132,11 +132,11 @@ namespace WebMonster.Models
 
         /// <summary>
         /// Genera el código del perfil a partir de la descripción
-        /// (hasta 8 letras, sin duplicados), igual que el resto del catálogo.
+        /// (5 letras, sin duplicados), igual que el resto del catálogo.
         /// </summary>
         public string GenerarCodigo(string descri)
         {
-            return GeneradorCodigos.DesdeNombre("", descri, 8,
+            return GeneradorCodigos.DesdeNombre("", descri, 5,
                 candidato => Existe(candidato));
         }
 

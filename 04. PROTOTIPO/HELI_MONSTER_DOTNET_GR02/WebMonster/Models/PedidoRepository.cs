@@ -242,7 +242,7 @@ namespace WebMonster.Models
             {
                 string sql =
                     "SELECT p.HEPED_CODIGO, p.HEPED_FECCON, p.HEPED_OBSERV, " +
-                    "       cl.HECLI_NOMBRE, cl.HECLI_APELLI, cl.HECLI_CORREO, cl.HECLI_CEDULA, " +
+                    "       cl.HECLI_NOMBRE, cl.HECLI_APELLI, cl.HECLI_CORREO, cl.HECLI_CEDULA, cl.HECLI_FOTO, " +
                     "       h.HEHEL_NOMBRE, h.HEHEL_CODREF, h.HEHEL_IMAGEN, " +
                     "       c.HECON_NOMBRE, c.HECON_CODREF, c.HECON_IMAGEN, " +
                     "       f.HEFOT_CODIGO, f.HEFOT_NOMALM, f.HEFOT_RUTA, f.HEFOT_MIME, f.HEFOT_TAMBYT, f.HEFOT_FECCAR " +
@@ -280,6 +280,7 @@ namespace WebMonster.Models
                 ApellidoCliente = Leer(lector, "HECLI_APELLI"),
                 CorreoCliente = Leer(lector, "HECLI_CORREO"),
                 CedulaCliente = Leer(lector, "HECLI_CEDULA"),
+                FotoCliente = Leer(lector, "HECLI_FOTO"),
                 HeladoNombre = Leer(lector, "HEHEL_NOMBRE"),
                 HeladoCodRef = Leer(lector, "HEHEL_CODREF"),
                 HeladoImagen = Leer(lector, "HEHEL_IMAGEN"),

@@ -26,7 +26,11 @@ Mi pana aquí andamos
 23. Arreglar asignacion de perfiles ![alt text](image.png)
 24. Arreglar facturacion del pedido ![alt text](image-1.png)
 25. quitar esto "Seleccione un pedido para ver su factura e imprimirla (Ctrl+P para generar el PDF)"
-
+26. El codigo de perfiles solo debe ser de 5 letras que se genere automaticamente
+27. en el apartado de opciones de perfil, debe estar seccionado las opciones por estas 3 categorias "Administracion de tablas", "procesos" y "reportes" y deberia ser un tipo treeview
+28. la foto del monster al momento de ver el resumen de pedido deberia estar a la derecha en grande ![alt text](image-2.png), para obsercar toda la imagen incluido el texto
+29. En el apartado para registrase debe tener una opcion de subir una foto de perfil que sea opcional
+30. Cada perfil debe tener un apartado de edicion de cuenta individual, en donde pueda editar su foto de perfil y actualizar datos ingresados
 
 
 

@@ -132,7 +132,7 @@ namespace WebMonster.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Registro(string txtNombre, string txtApellido, string txtCorreo,
-            string txtDocumento, string txtPassword, string txtPassword2)
+            string txtDocumento, string txtPassword, string txtPassword2, HttpPostedFileBase fotoPerfil)
         {
             string nombre = Normalizar(txtNombre);
             string apellido = Normalizar(txtApellido);
@@ -142,6 +142,21 @@ namespace WebMonster.Controllers
             string password2 = txtPassword2 ?? "";
 
             string error = ValidarRegistro(nombre, apellido, correo, documento, password, password2);
+            string fotoPreparada = null;
+            if (error == null)
+            {
+                // Fotografía de perfil opcional (JPG/PNG/WEBP, hasta 5 MB).
+                string fotoRuta;
+                string errorFoto;
+                if (!GuardadorFotos.Guardar(fotoPerfil, HttpContext, out fotoRuta, out errorFoto))
+                {
+                    error = errorFoto;
+                }
+                else
+                {
+                    fotoPreparada = fotoRuta;
+                }
+            }
             if (error != null)
             {
                 ViewBag.Error = error;
@@ -171,7 +186,8 @@ namespace WebMonster.Controllers
                     Nombre = nombre,
                     Apellido = apellido,
                     Correo = correo.ToLowerInvariant(),
-                    Cedula = documento.Length == 0 ? null : documento
+                    Cedula = documento.Length == 0 ? null : documento,
+                    Foto = fotoPreparada
                 };
 
                 string usuario;
@@ -251,6 +267,30 @@ namespace WebMonster.Controllers
             return View();
         }
 
+        /// <summary>Validaciones de los datos de cuenta (sin contraseña).</summary>
+        private static string ValidarDatosCuenta(string nombre, string apellido, string correo, string documento)
+        {
+            if (nombre.Length < 2 || nombre.Length > 60)
+            {
+                return "El nombre es obligatorio (2 a 60 caracteres).";
+            }
+            if (apellido.Length < 2 || apellido.Length > 60)
+            {
+                return "El apellido es obligatorio (2 a 60 caracteres).";
+            }
+            if (correo.Length == 0 || correo.Length > 120
+                || !System.Text.RegularExpressions.Regex.IsMatch(
+                    correo, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
+            {
+                return "Ingrese un correo electrónico válido.";
+            }
+            if (documento.Length > 0 && !EsDocumentoValido(documento))
+            {
+                return "El documento debe ser una cédula de 10 dígitos o un pasaporte válido.";
+            }
+            return null;
+        }
+
         /// <summary>Validaciones del registro de cuenta nueva.</summary>
         private static string ValidarRegistro(string nombre, string apellido, string correo,
             string documento, string password, string password2)
@@ -292,6 +332,128 @@ namespace WebMonster.Controllers
                 return documento.Length == 10 && documento != "0000000000";
             }
             return System.Text.RegularExpressions.Regex.IsMatch(documento, "^[A-Za-z0-9]{5,20}$");
+        }
+
+        /* ---------------------------------------------------------------
+         * Edición de la cuenta individual (RF: Mi cuenta)
+         * ------------------------------------------------------------- */
+
+        /// <summary>
+        /// Página de edición de la propia cuenta: datos de facturación,
+        /// fotografía de perfil y cambio de contraseña (opcional).
+        /// </summary>
+        [HttpGet]
+        public ActionResult MiCuenta()
+        {
+            CuentaAutenticada cuenta = Session["Cuenta"] as CuentaAutenticada;
+            if (cuenta == null)
+            {
+                return RedirectToAction("Index", "Account");
+            }
+
+            try
+            {
+                Cliente cliente = clientes.BuscarPorCodigo(cuenta.CodCliente);
+                if (cliente == null)
+                {
+                    return RedirectToAction("Logout", "Account");
+                }
+                ViewBag.Cliente = cliente;
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("Index", "Bienvenida");
+            }
+            return View();
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult ActualizarMiCuenta(string txtNombre, string txtApellido,
+            string txtCorreo, string txtDocumento, string txtPasswordNueva,
+            string txtPasswordConfirmar, HttpPostedFileBase fotoPerfil)
+        {
+            CuentaAutenticada cuenta = Session["Cuenta"] as CuentaAutenticada;
+            if (cuenta == null)
+            {
+                return RedirectToAction("Index", "Account");
+            }
+
+            string nombre = Normalizar(txtNombre);
+            string apellido = Normalizar(txtApellido);
+            string correo = Normalizar(txtCorreo);
+            string documento = Normalizar(txtDocumento);
+            string passwordNueva = txtPasswordNueva ?? "";
+
+            // Validaciones de los datos de facturación.
+            string error = ValidarDatosCuenta(nombre, apellido, correo, documento);
+            if (error == null && passwordNueva.Length > 0)
+            {
+                if (passwordNueva.Length < 8 || passwordNueva.Length > 64)
+                {
+                    error = "La contraseña nueva debe tener entre 8 y 64 caracteres.";
+                }
+                else if (passwordNueva != (txtPasswordConfirmar ?? ""))
+                {
+                    error = "Las contraseñas nuevas no coinciden.";
+                }
+            }
+            if (error != null)
+            {
+                TempData["MiCuentaError"] = error;
+                return RedirectToAction("MiCuenta");
+            }
+
+            try
+            {
+                if (clientes.CedulaEnUso(documento, cuenta.CodCliente))
+                {
+                    TempData["MiCuentaError"] = "Ese documento ya está registrado con otra cuenta.";
+                    return RedirectToAction("MiCuenta");
+                }
+
+                // Fotografía de perfil opcional: si se sube, reemplaza la actual.
+                string fotoRuta;
+                string errorFoto;
+                if (!GuardadorFotos.Guardar(fotoPerfil, HttpContext, out fotoRuta, out errorFoto))
+                {
+                    TempData["MiCuentaError"] = errorFoto;
+                    return RedirectToAction("MiCuenta");
+                }
+
+                Cliente cliente = new Cliente
+                {
+                    Codigo = cuenta.CodCliente,
+                    Nombre = nombre,
+                    Apellido = apellido,
+                    Correo = correo,
+                    Cedula = documento.Length == 0 ? null : documento,
+                    Foto = fotoRuta // null: conserva la foto actual
+                };
+                clientes.Actualizar(cliente);
+
+                // Cambio de contraseña opcional.
+                if (passwordNueva.Length > 0)
+                {
+                    string confirmar = txtPasswordConfirmar ?? "";
+                    if (passwordNueva != confirmar)
+                    {
+                        TempData["MiCuentaError"] = "Las contraseñas no coinciden; el resto de los datos sí se guardó.";
+                        return RedirectToAction("MiCuenta");
+                    }
+                    bool hashConservado;
+                    cuentas.Actualizar(cuenta.CodCuenta, cuenta.Usuario, true, passwordNueva, out hashConservado);
+                }
+
+                // Refrescar el nombre mostrado en la sesión.
+                cuenta.NombreCompleto = (nombre + " " + apellido).Trim();
+                TempData["MiCuentaExito"] = "Su cuenta se actualizó correctamente.";
+            }
+            catch (Exception)
+            {
+                TempData["MiCuentaError"] = "No fue posible actualizar su cuenta. Revise la conexión con la base de datos.";
+            }
+            return RedirectToAction("MiCuenta");
         }
 
         private static string Normalizar(string valor)

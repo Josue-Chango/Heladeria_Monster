@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Web.Mvc;
@@ -110,7 +110,7 @@ namespace WebMonster.Controllers
                     if (codigo.Length == 0)
                     {
                         return DevolverFormulario(null, original,
-                            "No se pudo generar un código de 8 letras para esa descripción: "
+                            "No se pudo generar un código de 5 letras para esa descripción: "
                             + "ya existen todas las combinaciones posibles.");
                     }
                     perfiles.Insertar(new Perfil(codigo, descri)
@@ -200,7 +200,7 @@ namespace WebMonster.Controllers
             }
             catch (Exception)
             {
-                codigo = GeneradorCodigos.DesdeNombre("", descri, 8, candidato => false);
+                codigo = GeneradorCodigos.DesdeNombre("", descri, 5, candidato => false);
             }
             return Json(new { codigo = codigo }, JsonRequestBehavior.AllowGet);
         }

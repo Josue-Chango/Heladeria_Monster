@@ -33,7 +33,7 @@
                 <div class="alerta-exito" role="status">@ViewBag.Exito</div>
             }
 
-            <form action="@Url.Action("Registro", "Account")" method="post" autocomplete="on">
+            <form action="@Url.Action("Registro", "Account")" method="post" enctype="multipart/form-data" autocomplete="on">
                 @Html.AntiForgeryToken()
                 <label for="txtNombre">Nombre</label>
                 <input type="text" id="txtNombre" name="txtNombre" maxlength="60" required
@@ -51,6 +51,10 @@
                 <input type="text" id="txtDocumento" name="txtDocumento" maxlength="30"
                        placeholder="Si no la ingresa se factura como Consumidor Final"
                        value="@ViewBag.Documento" />
+
+                <label for="fotoPerfil">Fotografía de perfil (opcional)</label>
+                <input type="file" id="fotoPerfil" name="fotoPerfil"
+                       accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
 
                 <label for="txtPassword">Contraseña (8 a 64 caracteres)</label>
                 <input type="password" id="txtPassword" name="txtPassword" maxlength="64" required
