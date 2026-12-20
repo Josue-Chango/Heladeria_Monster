@@ -62,6 +62,13 @@ namespace WebMonster.Controllers
         public ActionResult Factura(string codigo)
         {
             string cod = Normalizar(codigo);
+
+            // Sin pedido seleccionado se regresa al portal de facturación
+            // en lugar de mostrar un error HTTP crudo.
+            if (cod.Length == 0)
+            {
+                return RedirectToAction("Index");
+            }
             if (!System.Text.RegularExpressions.Regex.IsMatch(cod, "^[0-9]{1,10}$"))
             {
                 return new HttpStatusCodeResult(400,

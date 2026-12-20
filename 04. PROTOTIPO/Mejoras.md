@@ -19,8 +19,13 @@ Mi pana aquí andamos
 17. Arreglar la parte de  repores -> Facturacion del pedido
 18. en el apartado de reportes -> reporte de pedidos confirmados , hay que poner un filtro para buscar, por dia, por cedula, por tipo de helado, por tipo de cono y por cliente para poder imprimir el reporte segun eso
 
-
-
+19. agregar la imagen de monster en resumen de pedido
+20. en la factura quita el apartado de firmas
+21. en el apartado de mantenimientos, la opcion de seleccionar imagen deberia poder subir una imagen para crear la nueva opcion
+22. quitar esto de los mantenimientos Las opciones con nombre e imagen alimentan el menú del pedido (RF-HEL-010 a RF-HEL-015). El código de referencia nunca se digita: se genera con el prefijo del tipo (CON-CHI, CON-PAS...).
+23. Arreglar asignacion de perfiles ![alt text](image.png)
+24. Arreglar facturacion del pedido ![alt text](image-1.png)
+25. quitar esto "Seleccione un pedido para ver su factura e imprimirla (Ctrl+P para generar el PDF)"
 
 
 

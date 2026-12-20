@@ -28,13 +28,9 @@
 
 <div class="crud-card">
     <h2>@(modoEdicion ? "Editar opción del menú" : "Nueva opción del menú")</h2>
-    <p class="texto-modulo">
-        Las opciones con nombre e imagen alimentan el menú del pedido (RF-HEL-010 a RF-HEL-015).
-        El código de referencia nunca se digita: se genera con el prefijo del tipo
-        (@(ViewBag.Prefijo)CHI, @(ViewBag.Prefijo)PAS...).
-    </p>
+    <p class="texto-modulo">Elija una imagen del cat&aacute;logo o suba una nueva desde su equipo.</p>
 
-    <form action="@Url.Action("Guardar")" method="post">
+    <form action="@Url.Action("Guardar")" method="post" enctype="multipart/form-data">
         @Html.AntiForgeryToken()
         <input type="hidden" name="codigoOriginal" value="@codigoOriginal" />
         <div class="form-grid">
@@ -44,14 +40,19 @@
                        placeholder="Ej.: @(ViewBag.Ejemplo)" value="@opcion.Nombre" />
             </div>
             <div>
-                <label for="cmbImagen">Imagen</label>
-                <select id="cmbImagen" name="cmbImagen" required>
+                <label for="cmbImagen">Imagen del cat&aacute;logo</label>
+                <select id="cmbImagen" name="cmbImagen">
                     <option value="">Seleccione una imagen...</option>
                     @foreach (string imagen in imagenes)
                     {
                         <option value="@imagen" selected="@(imagen == opcion.Imagen)">@imagen</option>
                     }
                 </select>
+            </div>
+            <div>
+                <label for="fotoNueva">&hellip;o suba una imagen nueva (JPG, PNG o WEBP, hasta 5 MB)</label>
+                <input type="file" id="fotoNueva" name="fotoNueva" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                <p class="ayuda-campo">Si sube una imagen, esta tendr&aacute; prioridad sobre la del cat&aacute;logo.</p>
             </div>
             <div>
                 <label for="txtCodigo">C&oacute;digo de referencia (autom&aacute;tico)</label>

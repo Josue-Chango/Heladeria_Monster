@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.IO;
 using System.Linq;
+using System.Web;
 using System.Web.Mvc;
 using WebMonster.App_Start;
 using WebMonster.Models;
@@ -90,7 +91,7 @@ namespace WebMonster.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Guardar(string txtCodigo, string txtNombre, string cmbImagen,
-            string chkActivo, string codigoOriginal)
+            string chkActivo, string codigoOriginal, HttpPostedFileBase fotoNueva)
         {
             string nombre = Normalizar(txtNombre);
             string imagen = Normalizar(cmbImagen);
@@ -109,10 +110,23 @@ namespace WebMonster.Controllers
                 return DevolverFormulario(null, original,
                     "El nombre de la opción admite hasta 40 caracteres.");
             }
+
+            // La imagen puede elegirse del catálogo o subirse desde el equipo.
+            if (fotoNueva != null && fotoNueva.ContentLength > 0)
+            {
+                string errorImagen;
+                string nombreGuardado;
+                if (!GuardarImagenNueva(fotoNueva, nombre, out nombreGuardado, out errorImagen))
+                {
+                    return DevolverFormulario(null, original, errorImagen);
+                }
+                imagen = nombreGuardado;
+            }
+
             if (imagen.Length == 0)
             {
                 return DevolverFormulario(null, original,
-                    "Seleccione la imagen representativa de la opción.");
+                    "Seleccione la imagen representativa de la opción o suba una nueva.");
             }
 
             try
@@ -206,6 +220,69 @@ namespace WebMonster.Controllers
             }
 
             return RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Guarda una imagen subida por el usuario en resources/catalogo con
+        /// un nombre seguro basado en la pestaña y el nombre de la opción
+        /// (ej.: helado_mora_nueva.jpg). Solo admite JPG, PNG y WEBP de hasta
+        /// 5 MB. Devuelve true y el nombre guardado, o false y el mensaje.
+        /// </summary>
+        private bool GuardarImagenNueva(HttpPostedFileBase archivo, string nombreOpcion,
+            out string nombreGuardado, out string error)
+        {
+            nombreGuardado = null;
+            error = null;
+
+            string nombreArchivo = Path.GetFileName(archivo.FileName ?? "");
+            string extension = (Path.GetExtension(nombreArchivo) ?? "").ToLowerInvariant();
+            if (extension != ".jpg" && extension != ".jpeg" && extension != ".png" && extension != ".webp")
+            {
+                error = "La imagen debe ser JPG, PNG o WEBP.";
+                return false;
+            }
+            if (archivo.ContentLength > 5 * 1024 * 1024)
+            {
+                error = "La imagen supera el tamaño máximo de 5 MB.";
+                return false;
+            }
+
+            try
+            {
+                string carpeta = Server.MapPath("~/resources/catalogo");
+                Directory.CreateDirectory(carpeta);
+
+                // Nombre seguro: prefijo de la pestaña + slug del nombre + número.
+                string slug = GeneradorCodigos.SoloLetras(nombreOpcion).ToLowerInvariant();
+                if (slug.Length == 0)
+                {
+                    slug = "opcion";
+                }
+                string prefijoImagen;
+                switch (Tipo)
+                {
+                    case "HEL": prefijoImagen = "helado_"; break;
+                    case "CON": prefijoImagen = "cono_"; break;
+                    default: prefijoImagen = "extra_"; break;
+                }
+                string baseNombre = prefijoImagen + slug + "_nueva" + extension;
+                string destino = Path.Combine(carpeta, baseNombre);
+                int intento = 1;
+                while (System.IO.File.Exists(destino))
+                {
+                    intento++;
+                    baseNombre = prefijoImagen + slug + "_nueva" + intento + extension;
+                    destino = Path.Combine(carpeta, baseNombre);
+                }
+                archivo.SaveAs(destino);
+                nombreGuardado = "catalogo/" + baseNombre;
+                return true;
+            }
+            catch (Exception)
+            {
+                error = "No fue posible guardar la imagen en el almacenamiento del aplicativo.";
+                return false;
+            }
         }
 
         /// <summary>
