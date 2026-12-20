@@ -1,5 +1,11 @@
 -- DDL generado por powerdesigner-mcp (mysql)
 -- Modelo: SIHM_GR02_Fisico_MySQL
+-- Sistema: SIHM - Heladeria Monster
+
+CREATE DATABASE IF NOT EXISTS `sihm_gr02`
+  DEFAULT CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+USE `sihm_gr02`;
 
 CREATE TABLE `HECLI_CLIENTE` (
   `HECLI_CODIGO` bigint NOT NULL,

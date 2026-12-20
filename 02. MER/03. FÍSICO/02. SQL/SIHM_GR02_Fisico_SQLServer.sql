@@ -1,5 +1,12 @@
 -- DDL generado por powerdesigner-mcp (sqlserver)
 -- Modelo: SIHM_GR02_Fisico_SQLServer
+-- Sistema: SIHM - Heladeria Monster
+
+IF DB_ID(N'sihm_gr02') IS NULL
+    CREATE DATABASE sihm_gr02;
+GO
+USE sihm_gr02;
+GO
 
 CREATE TABLE [HECLI_CLIENTE] (
   [HECLI_CODIGO] bigint NOT NULL,
