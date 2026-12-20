@@ -1,0 +1,123 @@
+@using WebMonster.Models
+@{
+    /* Vista compartida del CRUD del catálogo (helados, conos y extras).
+       Todo el estado viaja en ViewBag: ModoEdicion, Opcion, Opciones,
+       Imagenes, CodigoOriginal, MensajeExito, MensajeError. */
+    OpcionCatalogo opcion = ViewBag.Opcion as OpcionCatalogo ?? new OpcionCatalogo { Activo = true };
+    List<OpcionCatalogo> opciones = ViewBag.Opciones as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
+    List<string> imagenes = ViewBag.Imagenes as List<string> ?? new List<string>();
+    bool modoEdicion = ViewBag.ModoEdicion != null && (bool)ViewBag.ModoEdicion;
+    string codigoOriginal = ViewBag.CodigoOriginal as string ?? "";
+    string nombreModulo = ViewBag.NombreModulo as string ?? "";
+    string titulo = ViewBag.TituloModulo as string ?? "";
+}
+<header class="encabezado">
+    <div class="bienvenida">Cat&aacute;logo &middot; @nombreModulo</div>
+    <div class="titulo">@titulo</div>
+    <div class="texto">C&oacute;digo de referencia generado por el servidor a partir del nombre</div>
+</header>
+
+@if (!string.IsNullOrEmpty(ViewBag.MensajeExito as string))
+{
+    <div class="alerta-exito" role="status">@ViewBag.MensajeExito</div>
+}
+@if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
+{
+    <div class="alerta-error" role="alert">@ViewBag.MensajeError</div>
+}
+
+<div class="crud-card">
+    <h2>@(modoEdicion ? "Editar opción del menú" : "Nueva opción del menú")</h2>
+    <p class="texto-modulo">
+        Las opciones con nombre e imagen alimentan el menú del pedido (RF-HEL-010 a RF-HEL-015).
+        El código de referencia nunca se digita: se genera con el prefijo del tipo
+        (@(ViewBag.Prefijo)CHI, @(ViewBag.Prefijo)PAS...).
+    </p>
+
+    <form action="@Url.Action("Guardar")" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="codigoOriginal" value="@codigoOriginal" />
+        <div class="form-grid">
+            <div>
+                <label for="txtNombre">Nombre</label>
+                <input type="text" id="txtNombre" name="txtNombre" maxlength="40" required
+                       placeholder="Ej.: @(ViewBag.Ejemplo)" value="@opcion.Nombre" />
+            </div>
+            <div>
+                <label for="cmbImagen">Imagen</label>
+                <select id="cmbImagen" name="cmbImagen" required>
+                    <option value="">Seleccione una imagen...</option>
+                    @foreach (string imagen in imagenes)
+                    {
+                        <option value="@imagen" selected="@(imagen == opcion.Imagen)">@imagen</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="txtCodigo">C&oacute;digo de referencia (autom&aacute;tico)</label>
+                <input type="text" id="txtCodigo" class="campo-solo-lectura" readonly tabindex="-1"
+                       placeholder="Se genera al guardar" value="@(modoEdicion ? opcion.CodRef : "")" />
+            </div>
+            <div>
+                <label>Estado</label>
+                <label style="display: flex; align-items: center; gap: 8px; margin: 6px 0 0;">
+                    <input type="checkbox" name="chkActivo" value="1"
+                           checked="@(!modoEdicion || opcion.Activo)" style="width: auto;" />
+                    Opci&oacute;n activa en el men&uacute;
+                </label>
+            </div>
+        </div>
+        <div class="form-acciones">
+            <button type="submit" class="btn-guardar">Guardar</button>
+            <a class="btn-secundario" href="@Url.Action("Index")">Cancelar</a>
+        </div>
+    </form>
+</div>
+
+<div class="crud-card" style="padding: 0; overflow-x: auto;">
+    <table class="tabla-datos">
+        <thead>
+            <tr>
+                <th style="width: 120px;">C&oacute;digo</th>
+                <th style="width: 80px;">Imagen</th>
+                <th>Nombre</th>
+                <th style="width: 120px;">Estado</th>
+                <th style="width: 150px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (opciones.Count == 0)
+            {
+                <tr><td colspan="5" class="tabla-vacia">No hay opciones registradas a&uacute;n.</td></tr>
+            }
+            @foreach (OpcionCatalogo fila in opciones)
+            {
+                <tr>
+                    <td><strong>@fila.CodRef</strong></td>
+                    <td>
+                        <img class="mini-imagen" src="@Url.Content("~/resources/" + fila.Imagen)" alt="@fila.Nombre" />
+                    </td>
+                    <td>@fila.Nombre</td>
+                    <td>
+                        <span class="estado-pildora @(fila.Activo ? "estado-activo" : "estado-inactivo")">
+                            @(fila.Activo ? "Activa" : "Inactiva")
+                        </span>
+                    </td>
+                    <td>
+                        <div class="acciones-fila">
+                            <a class="editar" href="@Url.Action("Editar", new { codigo = fila.Codigo })">Editar</a>
+                            <form action="@Url.Action("Eliminar")" method="post"
+                                  onsubmit="return confirm('¿Eliminar @fila.Nombre (@fila.CodRef)?');">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="codigo" value="@fila.Codigo" />
+                                <button type="submit" class="eliminar">Eliminar</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>

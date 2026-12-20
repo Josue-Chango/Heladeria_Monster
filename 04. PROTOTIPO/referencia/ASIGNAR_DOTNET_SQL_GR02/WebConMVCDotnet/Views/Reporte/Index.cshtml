@@ -1,0 +1,64 @@
+@using WebConMVCDotnet.Models
+@{
+    Layout = null;
+
+    // Menú de reportes. Equivalente de los enlaces que el proyecto Java
+    // expone hacia /reporte (ReporteController).
+    string error = ViewBag.Error as string;
+    List<Empleado> empleados = ViewBag.Empleados as List<Empleado> ?? new List<Empleado>();
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reportes | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+    <header class="encabezado">
+        <div class="bienvenida">SUBSISTEMA DE PERSONAL</div>
+        <div class="titulo">Reportes</div>
+        <div class="texto">Salidas PDF de los módulos &middot; SIGH</div>
+    </header>
+
+    <main class="crud-page">
+        @if (!string.IsNullOrEmpty(error))
+        {
+            <div class="alerta-error" role="alert">@error</div>
+        }
+
+        <section class="crud-card">
+            <h2>Reportes disponibles</h2>
+            <ul class="modulo-list">
+                <li><a class="enlace-modulo" href="@Url.Action("Departamentos", "Reporte")" target="_blank" rel="noopener">Reporte de departamentos</a></li>
+                <li><a class="enlace-modulo" href="@Url.Action("Cargos", "Reporte")" target="_blank" rel="noopener">Reporte de cargos</a></li>
+                <li><a class="enlace-modulo" href="@Url.Action("Empleados", "Reporte")" target="_blank" rel="noopener">Reporte de empleados</a></li>
+            </ul>
+            <h3>Fichas individuales</h3>
+            <p>Seleccione el empleado del cual desea ver su ficha.</p>
+            <form action="@Url.Action("Ficha", "Reporte")" method="get" class="crud-form" target="_blank" rel="noopener">
+                <div class="campo">
+                    <label for="codigo">Empleado</label>
+                    <select id="codigo" name="codigo" required>
+                        <option value="">-- Seleccione el empleado --</option>
+                        @foreach (Empleado empleado in empleados)
+                        {
+                            <option value="@empleado.Codigo">@empleado.Apellidos, @empleado.Nombres (@empleado.Codigo)</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-acciones">
+                    <button type="submit" class="btn-guardar">Abrir ficha</button>
+                </div>
+            </form>
+        </section>
+
+        <p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+    </main>
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

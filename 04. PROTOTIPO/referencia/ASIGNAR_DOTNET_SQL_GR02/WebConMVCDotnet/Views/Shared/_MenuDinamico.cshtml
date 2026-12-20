@@ -1,0 +1,127 @@
+@using WebConMVCDotnet.Models
+@using WebConMVCDotnet.App_Start
+@*
+    Fragmento del Menú Dinámico (port del menu_barra.jsp del aplicativo Java,
+    que a su vez portó el _Layout.cshtml del módulo .NET original). Dibuja la
+    barra de navegación leyendo de la base de datos los sistemas
+    (XESIS_SISTE) y opciones (XEOPC_OPCIO) permitidas al usuario en sesión,
+    según los permisos vigentes de sus perfiles (XEOXP_OPCPE / XEUXP_USUPE).
+
+    Se incluye con @Html.Partial("_MenuDinamico") en las páginas privadas del
+    aplicativo; la barra muestra solo lo que el perfil del usuario permite.
+
+    Si SQL Server no responde se muestra el menú vacío en lugar de romper la
+    página (fail-closed visual).
+*@
+@{
+    Usuario usuarioMenu = Session["Usuario"] as Usuario;
+
+    List<SistemaMenu> menuSistemas = new List<SistemaMenu>();
+    if (usuarioMenu != null)
+    {
+        try
+        {
+            MenuRepository menuDao = new MenuRepository();
+
+            // Permisos del usuario: instantánea de la sesión (guardada en el
+            // login, atributo PermisoMenuAttribute.AtributoPermisos). Las
+            // sesiones abiertas antes de este módulo se consultan en vivo.
+            HashSet<string> codigosPermitidos =
+                Session[PermisoMenuAttribute.AtributoPermisos] as HashSet<string>;
+            if (codigosPermitidos == null)
+            {
+                codigosPermitidos = new HashSet<string>(StringComparer.Ordinal);
+                if (usuarioMenu.Perfiles != null)
+                {
+                    foreach (Perfil perfil in usuarioMenu.Perfiles)
+                    {
+                        if (perfil.CodPerfil != null)
+                        {
+                            codigosPermitidos.UnionWith(menuDao.CodigosDePerfil(perfil.CodPerfil));
+                        }
+                    }
+                }
+            }
+
+            // Solo los sistemas con al menos una opción permitida.
+            menuSistemas = menuDao.MenuDeUsuario(codigosPermitidos);
+        }
+        catch (Exception)
+        {
+            // Si SQL Server no responde se muestra el menú vacío.
+            menuSistemas = new List<SistemaMenu>();
+        }
+    }
+
+    string nombreUsuarioMenu = usuarioMenu != null && usuarioMenu.Persona != null
+        ? usuarioMenu.Persona.NombreCompleto
+        : "";
+}
+<nav class="menu-dinamico">
+    <div class="menu-marca">
+        <a href="@Url.Action("Index", "Bienvenida")">SIGH</a>
+    </div>
+    <ul class="menu-sistemas">
+        @foreach (SistemaMenu sistema in menuSistemas)
+        {
+            <li class="menu-sistema">
+                <button type="button" class="menu-desplegable">
+                    @sistema.NombreSistema
+                    <span class="menu-flecha">&#9662;</span>
+                </button>
+                <ul class="menu-opciones">
+                    @{
+                        // Opciones agrupadas por sección (Administración de
+                        // tablas básicas, Procesos, Reportes...). Las sueltas
+                        // (sección vacía) van primero, sin título.
+                        string seccionActual = null;
+                    }
+                    @foreach (OpcionMenu opcion in sistema.Opciones)
+                    {
+                        string seccion = opcion.SeccionTexto;
+                        if (!string.IsNullOrEmpty(seccion) && seccion != seccionActual)
+                        {
+                            seccionActual = seccion;
+                            <li class="menu-seccion-titulo">@seccion</li>
+                        }
+                        else if (string.IsNullOrEmpty(seccion) && seccionActual != null)
+                        {
+                            seccionActual = null;
+                        }
+                        if (opcion.TieneEnlace())
+                        {
+                            <li><a href="@Url.Content("~" + opcion.Enlace)">@opcion.NombreOpcion</a></li>
+                        }
+                        else
+                        {
+                            <li>
+                                <a class="menu-opcion-futura" title="M&oacute;dulo en desarrollo"
+                                   href="@Url.Action("EnDesarrollo", "MenuDinamico", new { modulo = opcion.NombreOpcion })">@opcion.NombreOpcion</a>
+                            </li>
+                        }
+                    }
+                </ul>
+            </li>
+        }
+        <li class="menu-sistema menu-derecha">
+            <button type="button" class="menu-desplegable">
+                @nombreUsuarioMenu
+                <span class="menu-flecha">&#9662;</span>
+            </button>
+            <ul class="menu-opciones menu-opciones-derecha">
+                <li>
+                    <span class="menu-usuario-info">
+                        @if (usuarioMenu != null && usuarioMenu.Perfiles != null)
+                        {
+                            foreach (Perfil perfil in usuarioMenu.Perfiles)
+                            {
+                                <small>@perfil.CodPerfil</small>
+                            }
+                        }
+                    </span>
+                </li>
+                <li><a href="@Url.Action("Logout", "Account")">Cerrar sesi&oacute;n</a></li>
+            </ul>
+        </li>
+    </ul>
+</nav>

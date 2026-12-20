@@ -1,0 +1,109 @@
+@using WebConMVCDotnet.Models
+@{
+    Layout = null;
+
+    // Página del Menú Dinámico (port del menu_principal.jsp del aplicativo
+    // Java, que a su vez portó el Home/Index.cshtml del módulo .NET original):
+    // muestra la barra de menú generada desde la base de datos según los
+    // permisos del perfil del usuario en sesión. Es un módulo nuevo; no
+    // reemplaza a la página de Bienvenida.
+
+    List<SistemaMenu> sistemasMenu = ViewBag.SistemasMenu as List<SistemaMenu>;
+    bool noDisponible = ViewBag.DatosNoDisponibles != null && (bool)ViewBag.DatosNoDisponibles;
+    bool sinPermiso = ViewBag.SinPermiso != null && (bool)ViewBag.SinPermiso;
+    string mensajeError = ViewBag.MensajeError as string;
+    string nombreCompleto = Session["Usuario"] is Usuario u && u.Persona != null
+        ? u.Persona.NombreCompleto : "";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Men&uacute; Din&aacute;mico | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+
+    <header class="encabezado">
+        <div class="bienvenida">SUBSISTEMA DE SEGURIDAD</div>
+        <div class="titulo">Men&uacute; Din&aacute;mico</div>
+        <div class="texto">@nombreCompleto &middot; El men&uacute; de arriba se genera con los permisos de su perfil</div>
+    </header>
+
+    <main class="crud-page">
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alerta-error" role="alert">@mensajeError</div>
+        }
+        @if (sinPermiso)
+        {
+            <div class="alerta-error" role="alert">
+                No tiene permisos para ese m&oacute;dulo. Solo puede usar las opciones
+                que el administrador asign&oacute; a su perfil en el Men&uacute; Din&aacute;mico.
+            </div>
+        }
+        @if (noDisponible)
+        {
+            <p><a class="btn-secundario" href="@Url.Action("Menu", "MenuDinamico")">Reintentar</a></p>
+        }
+        <section class="crud-card" aria-labelledby="tituloAccesos">
+            <h2 id="tituloAccesos">Accesos permitidos por su perfil</h2>
+            <p class="texto-modulo">
+                Estas opciones provienen de las tablas XESIS_SISTE,
+                XEOPC_OPCIO y XEOXP_OPCPE. Config&uacute;relas en la
+                pantalla de gesti&oacute;n de permisos del men&uacute;.
+            </p>
+            <div class="menu-tarjetas">
+                @if (sistemasMenu == null || sistemasMenu.Count == 0)
+                {
+                    <p class="sin-opciones">
+                        Su perfil no tiene opciones de men&uacute; asignadas.
+                        Solicite permisos al administrador.
+                    </p>
+                }
+                else
+                {
+                    foreach (SistemaMenu sistema in sistemasMenu)
+                    {
+                        <div class="menu-grupo">
+                            <h3>@sistema.NombreSistema</h3>
+                            <ul>
+                                @foreach (OpcionMenu opcion in sistema.Opciones)
+                                {
+                                    if (opcion.TieneEnlace())
+                                    {
+                                        <li>
+                                            <a class="enlace-modulo" href="@Url.Content("~" + opcion.Enlace)">
+                                                @opcion.NombreOpcion
+                                            </a>
+                                        </li>
+                                    }
+                                    else
+                                    {
+                                        <li>
+                                            <a class="menu-opcion-futura"
+                                               href="@Url.Action("EnDesarrollo", "MenuDinamico", new { modulo = opcion.NombreOpcion })">
+                                                @opcion.NombreOpcion
+                                            </a>
+                                        </li>
+                                    }
+                                }
+                            </ul>
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+
+        <div class="form-logout">
+            <a class="btn-logout" href="@Url.Action("Logout", "Account")">Cerrar sesi&oacute;n</a>
+        </div>
+    </main>
+
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

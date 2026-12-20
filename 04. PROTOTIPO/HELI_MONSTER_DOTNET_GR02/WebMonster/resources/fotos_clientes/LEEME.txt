@@ -1,0 +1,3 @@
+﻿Carpeta de almacenamiento de las fotografias de perfil de los clientes
+(RN-032). Los archivos se generan con nombre seguro FOTO_aaaaMMdd_HHmmss_fff_n.ext
+y la referencia se guarda en HEFOT_FOTOGRAFIA (HEFOT_NOMALM / HEFOT_RUTA).

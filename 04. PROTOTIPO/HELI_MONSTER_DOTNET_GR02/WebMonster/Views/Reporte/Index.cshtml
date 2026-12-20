@@ -1,0 +1,50 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Reportes";
+    List<PedidoListado> pedidos = ViewBag.Pedidos as List<PedidoListado> ?? new List<PedidoListado>();
+}
+<header class="encabezado">
+    <div class="bienvenida">M&oacute;dulo de reportes</div>
+    <div class="titulo">Reportes de la Heladería Master Monster</div>
+    <div class="texto">Factura del pedido y listados de impresión (Ctrl+P para generar el PDF)</div>
+</header>
+
+@if (!string.IsNullOrEmpty(ViewBag.Error as string))
+{
+    <div class="alerta-error" role="alert">@ViewBag.Error</div>
+}
+
+<div class="crud-card">
+    <h2>Factura del pedido</h2>
+    <p class="texto-modulo">
+        Seleccione el pedido del combobox (el código nunca se digita) y abra su
+        factura con los datos del cliente, el helado, el cono, los extras y la
+        fotografía.
+    </p>
+    <form action="@Url.Action("Factura")" method="get">
+        <label for="cmbPedido">Pedido confirmado</label>
+        <select id="cmbPedido" name="codigo" required>
+            <option value="">Seleccione un pedido...</option>
+            @foreach (PedidoListado pedido in pedidos)
+            {
+                <option value="@pedido.Codigo">
+                    HEP-@pedido.Codigo.ToString("D8") &middot; @pedido.FechaConfirmacion.ToString("dd/MM/yyyy HH:mm")
+                    &middot; @pedido.NombreCliente &middot; @pedido.HeladoNombre
+                </option>
+            }
+        </select>
+        <div class="form-acciones">
+            <button type="submit" class="btn-guardar">Abrir factura</button>
+        </div>
+    </form>
+</div>
+
+<div class="crud-card">
+    <h2>Listados</h2>
+    <div class="form-acciones">
+        <a class="btn-secundario" href="@Url.Action("Pedidos")">Reporte de pedidos</a>
+        <a class="btn-secundario" href="@Url.Action("Catalogo")">Reporte de cat&aacute;logo</a>
+    </div>
+</div>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>

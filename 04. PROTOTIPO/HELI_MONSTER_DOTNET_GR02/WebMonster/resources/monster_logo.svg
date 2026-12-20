@@ -1,0 +1,26 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e6398a"/><stop offset="1" stop-color="#c2185b"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#fondo)"/>
+  <!-- cuerpo del monstruo -->
+  <path d="M28 96 C22 60 36 44 60 44 C84 44 98 60 92 96 Z" fill="#fff7ec"/>
+  <!-- ojitos -->
+  <circle cx="47" cy="70" r="7" fill="#5d4037"/>
+  <circle cx="73" cy="70" r="7" fill="#5d4037"/>
+  <circle cx="49.5" cy="67.5" r="2.2" fill="#fff"/>
+  <circle cx="75.5" cy="67.5" r="2.2" fill="#fff"/>
+  <!-- sonrisa -->
+  <path d="M44 84 Q60 96 76 84" stroke="#5d4037" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+  <!-- brazos -->
+  <path d="M28 80 Q18 74 20 64" stroke="#fff7ec" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <path d="M92 80 Q102 74 100 64" stroke="#fff7ec" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <!-- helado en la mano izquierda -->
+  <path d="M16 64 L23 78 L30 64 Z" fill="#e8b06a"/>
+  <circle cx="23" cy="58" r="8" fill="#fff3dc" stroke="#f0d7a8" stroke-width="1.5"/>
+  <!-- cuernitos -->
+  <path d="M40 46 Q38 34 46 32" stroke="#fff7ec" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M80 46 Q82 34 74 32" stroke="#fff7ec" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

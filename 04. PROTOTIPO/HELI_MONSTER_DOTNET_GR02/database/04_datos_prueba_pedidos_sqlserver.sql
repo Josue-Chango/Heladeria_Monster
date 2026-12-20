@@ -1,0 +1,49 @@
+/* ============================================================
+   04_datos_prueba_pedidos_sqlserver.sql — Pedidos de prueba
+   ------------------------------------------------------------
+   Registra dos pedidos confirmados para poblar la consulta,
+   "Mis pedidos" y los reportes. Idempotente.
+   ============================================================ */
+
+USE sihm_gr02;
+GO
+
+/* Pedido 1: cliente1 (Juan Calero) — Menta + cono Chocolate + 2 extras */
+INSERT INTO dbo.HEPED_PEDIDO (HEPED_CODIGO, HECLI_CODIGO, HEHEL_CODIGO, HECON_CODIGO, HEPED_FECCON, HEPED_OBSERV)
+SELECT 1, 2, 2, 2, DATEADD(DAY, -2, GETDATE()), N'Helado en vaso aparte'
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEPED_PEDIDO WHERE HEPED_CODIGO = 1);
+
+INSERT INTO dbo.HEPXE_PEDIDO_EXTRA (HEEXT_CODIGO, HEPED_CODIGO, HEPXE_FECREG)
+SELECT 2, 1, DATEADD(DAY, -2, GETDATE())
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEPXE_PEDIDO_EXTRA WHERE HEPED_CODIGO = 1 AND HEEXT_CODIGO = 2);
+
+INSERT INTO dbo.HEPXE_PEDIDO_EXTRA (HEEXT_CODIGO, HEPED_CODIGO, HEPXE_FECREG)
+SELECT 3, 1, DATEADD(DAY, -2, GETDATE())
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEPXE_PEDIDO_EXTRA WHERE HEPED_CODIGO = 1 AND HEEXT_CODIGO = 3);
+
+/* Pedido 2: admin (María Chango) — Vainilla + cono Mixto, sin extras */
+INSERT INTO dbo.HEPED_PEDIDO (HEPED_CODIGO, HECLI_CODIGO, HEHEL_CODIGO, HECON_CODIGO, HEPED_FECCON, HEPED_OBSERV)
+SELECT 2, 1, 3, 3, DATEADD(DAY, -1, GETDATE()), NULL
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEPED_PEDIDO WHERE HEPED_CODIGO = 2);
+
+/* Eventos de trazabilidad de los pedidos de prueba */
+INSERT INTO dbo.HEEVE_EVENTO (HEEVE_CODIGO, HEPED_CODIGO, HEEVE_TIPO, HEEVE_DESCRI, HEEVE_FECEVE)
+SELECT 1, 1, 'CONFIRMADO', N'Pedido 1 de prueba cargado por el script de datos', DATEADD(DAY, -2, GETDATE())
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEEVE_EVENTO WHERE HEEVE_CODIGO = 1);
+
+INSERT INTO dbo.HEEVE_EVENTO (HEEVE_CODIGO, HEPED_CODIGO, HEEVE_TIPO, HEEVE_DESCRI, HEEVE_FECEVE)
+SELECT 2, 2, 'CONFIRMADO', N'Pedido 2 de prueba cargado por el script de datos', DATEADD(DAY, -1, GETDATE())
+WHERE NOT EXISTS (SELECT 1 FROM dbo.HEEVE_EVENTO WHERE HEEVE_CODIGO = 2);
+GO
+
+/* ---------------- Verificación ---------------- */
+SELECT p.HEPED_CODIGO, cl.HECLI_NOMBRE + ' ' + cl.HECLI_APELLI AS CLIENTE,
+       h.HEHEL_NOMBRE AS HELADO, c.HECON_NOMBRE AS CONO,
+       (SELECT COUNT(*) FROM dbo.HEPXE_PEDIDO_EXTRA px WHERE px.HEPED_CODIGO = p.HEPED_CODIGO) AS EXTRAS,
+       p.HEPED_FECCON
+FROM dbo.HEPED_PEDIDO p
+INNER JOIN dbo.HECLI_CLIENTE cl ON cl.HECLI_CODIGO = p.HECLI_CODIGO
+INNER JOIN dbo.HEHEL_HELADO h ON h.HEHEL_CODIGO = p.HEHEL_CODIGO
+INNER JOIN dbo.HECON_CONO c ON c.HECON_CODIGO = p.HECON_CODIGO
+ORDER BY p.HEPED_CODIGO;
+GO

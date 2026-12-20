@@ -1,0 +1,35 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte sin datos | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/reportes.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="rp-acciones">
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+    </div>
+    <div class="rp-pagina">
+        <header class="rp-cabecera">
+            <h1>Reporte no disponible</h1>
+            <p class="rp-eslogan">Heladería Master Monster &middot; SIHM GR02</p>
+            <div class="rp-meta">
+                <span>Fecha: @ViewBag.Fecha</span>
+            </div>
+        </header>
+        <div class="alerta-error" style="margin: 18px 0 0;" role="alert">
+            @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+            {
+                @ViewBag.Error
+            }
+            else
+            {
+                <text>No se pudo generar el reporte.</text>
+            }
+        </div>
+    </div>
+</body>
+</html>

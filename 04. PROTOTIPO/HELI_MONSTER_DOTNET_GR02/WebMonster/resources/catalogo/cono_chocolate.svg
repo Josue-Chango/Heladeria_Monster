@@ -1,0 +1,16 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="waffle" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e8b06a"/><stop offset="1" stop-color="#c98a3d"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="100" cy="182" rx="62" ry="9" fill="#000" opacity="0.07"/>
+  <path d="M62 74 L100 178 L138 74 Z" fill="url(#waffle)" stroke="#a86f2c" stroke-width="3"/>
+  <path d="M62 74 L138 74" stroke="#a86f2c" stroke-width="4"/>
+  <path d="M75 106 L125 106 M82 126 L118 126 M90 146 L110 146" stroke="#a86f2c" stroke-width="2.4" opacity="0.75"/>
+  <path d="M62 74 C62 60 82 52 100 52 C118 52 138 60 138 74 Z" fill="#8d6e63" stroke="#00000022" stroke-width="2"/>
+  <path d="M62 74 L138 74 L133 64 L67 64 Z" fill="#6d4c41" opacity="0.9"/>
+  <circle cx="84" cy="56" r="4" fill="#ffffff" opacity="0.5"/>
+  <circle cx="112" cy="58" r="3.4" fill="#ffffff" opacity="0.5"/>
+  <text x="100" y="196" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#5d4037">Cono de chocolate</text>
+</svg>

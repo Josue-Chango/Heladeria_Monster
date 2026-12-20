@@ -1,0 +1,67 @@
+@model System.Data.DataSet
+@{
+    Layout = null;
+    System.Data.DataTable tabla = Model.Tables["Catalogo"];
+    string usuario = ViewBag.Usuario as string ?? "";
+    string fecha = ViewBag.Fecha as string ?? "";
+    int total = ViewBag.Total != null ? Convert.ToInt32(ViewBag.Total) : tabla.Rows.Count;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de catálogo | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/reportes.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="rp-acciones">
+        <button type="button" class="btn-guardar" onclick="window.print();">Imprimir / Guardar PDF</button>
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+    </div>
+
+    <div class="rp-pagina">
+        <header class="rp-cabecera">
+            <h1>Reporte del cat&aacute;logo del men&uacute;</h1>
+            <p class="rp-eslogan">Heladería Master Monster &middot; SIHM GR02</p>
+            <div class="rp-meta">
+                <span>Generado por: @usuario</span>
+                <span>Fecha: @fecha</span>
+                <span>Opciones: @total</span>
+            </div>
+        </header>
+
+        <table class="rp-tabla">
+            <thead>
+                <tr>
+                    <th style="width: 16%;">Tipo</th>
+                    <th style="width: 18%;">C&oacute;digo</th>
+                    <th style="width: 16%;">Imagen</th>
+                    <th>Nombre</th>
+                    <th style="width: 14%;">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow fila in tabla.Rows)
+                {
+                    <tr>
+                        <td>@fila["TIPO"]</td>
+                        <td>@fila["CODREF"]</td>
+                        <td><img class="rp-mini" src="@Url.Content("~/resources/" + Convert.ToString(fila["IMAGEN"]))" alt="@fila["NOMBRE"]" /></td>
+                        <td>@fila["NOMBRE"]</td>
+                        <td>@(Convert.ToBoolean(fila["ACTIVO"]) ? "Activa" : "Inactiva")</td>
+                    </tr>
+                }
+                @if (tabla.Rows.Count == 0)
+                {
+                    <tr><td colspan="5" class="tabla-vacia">El cat&aacute;logo est&aacute; vac&iacute;o.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <footer class="rp-pie">
+            <span>Heladería Master Monster &middot; M&oacute;dulo de Reportes</span>
+            <span>Listado generado desde SQL Server (HEHEL_HELADO + HECON_CONO + HEEXT_EXTRA)</span>
+        </footer>
+    </div>
+</body>
+</html>

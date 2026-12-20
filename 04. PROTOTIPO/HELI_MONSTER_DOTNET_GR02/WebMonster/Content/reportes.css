@@ -1,0 +1,157 @@
+/* ============================================================
+   reportes.css — Hoja de los reportes de impresión (tipo factura)
+   Se imprimen con Ctrl+P → "Guardar como PDF" (equivalente a los
+   PDF de JasperReports del proyecto Java de referencia).
+   ============================================================ */
+:root {
+    --rp-fresa: #e6398a;
+    --rp-choco: #5d4037;
+    --rp-crema: #fff7ec;
+    --rp-borde: #eadfce;
+    --rp-suave: #7a6a62;
+}
+body {
+    background: #efe6dd;
+    color: #3e2723;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    margin: 0;
+}
+.rp-acciones {
+    max-width: 860px;
+    margin: 18px auto 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.rp-acciones .btn-guardar {
+    background: var(--rp-fresa);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 10px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+}
+.rp-acciones .btn-secundario {
+    background: #fff;
+    border: 1px solid var(--rp-borde);
+    color: var(--rp-choco);
+    border-radius: 9px;
+    padding: 10px 18px;
+    text-decoration: none;
+    font-size: 14px;
+}
+.rp-pagina {
+    background: #fff;
+    max-width: 860px;
+    margin: 14px auto 30px;
+    padding: 30px 34px 24px;
+    border-radius: 4px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+.rp-cabecera { text-align: center; border-bottom: 3px double var(--rp-borde); padding-bottom: 12px; }
+.rp-cabecera h1 { margin: 0; color: var(--rp-choco); font-size: 23px; }
+.rp-cabecera .rp-eslogan { margin: 3px 0 8px; color: var(--rp-suave); font-size: 13px; }
+.rp-meta { display: flex; justify-content: center; gap: 24px; font-size: 12px; color: var(--rp-suave); flex-wrap: wrap; }
+
+.rp-seccion {
+    font-size: 12.5px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--rp-fresa);
+    margin: 20px 0 8px;
+}
+
+.rp-ficha {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+.rp-ficha-foto {
+    width: 104px; height: 104px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid var(--rp-crema);
+    background: var(--rp-crema);
+}
+.rp-ficha-foto.rp-marcador {
+    display: flex; align-items: center; justify-content: center;
+    color: #a1887f; font-size: 11px; text-align: center;
+}
+.rp-ficha-datos {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 3px 12px;
+    font-size: 13.5px;
+    margin: 0;
+}
+.rp-ficha-datos dt { color: var(--rp-suave); font-weight: 600; }
+.rp-ficha-datos dd { margin: 0; }
+
+.rp-tabla {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+.rp-tabla th, .rp-tabla td {
+    border: 1px solid var(--rp-borde);
+    padding: 7px 10px;
+    text-align: left;
+}
+.rp-tabla thead th {
+    background: var(--rp-crema);
+    color: var(--rp-choco);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+.rp-tabla .tabla-vacia { text-align: center; color: var(--rp-suave); }
+.rp-tabla img.rp-mini {
+    width: 42px; height: 42px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: var(--rp-crema);
+    border: 1px solid var(--rp-borde);
+}
+
+.rp-totales {
+    margin-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+}
+.rp-totales table { border-collapse: collapse; font-size: 13.5px; min-width: 260px; }
+.rp-totales td { padding: 5px 10px; }
+.rp-totales .rp-total {
+    border-top: 2px solid var(--rp-choco);
+    font-weight: 800;
+    color: var(--rp-choco);
+}
+
+.rp-firmas {
+    display: flex;
+    justify-content: space-between;
+    gap: 30px;
+    margin-top: 44px;
+}
+.rp-firma { flex: 1; text-align: center; font-size: 12.5px; color: var(--rp-suave); }
+.rp-firma .rp-linea { border-top: 1px solid #8d6e63; margin-bottom: 6px; }
+
+.rp-pie {
+    margin-top: 22px;
+    border-top: 1px solid var(--rp-borde);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--rp-suave);
+    flex-wrap: wrap;
+}
+
+@media print {
+    body { background: #fff; }
+    .rp-acciones { display: none; }
+    .rp-pagina { box-shadow: none; margin: 0; max-width: none; border-radius: 0; }
+}

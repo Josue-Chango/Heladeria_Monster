@@ -1,0 +1,306 @@
+using System;
+using System.Collections.Generic;
+using System.Data.SqlClient;
+using System.IO;
+using System.Linq;
+using System.Web.Mvc;
+using WebMonster.App_Start;
+using WebMonster.Models;
+
+namespace WebMonster.Controllers
+{
+    /// <summary>
+    /// Controlador base del CRUD del catálogo del menú (helados, conos y
+    /// extras). Sigue el patrón del DepartamentoController del proyecto de
+    /// referencia: listado + formulario en la misma página, código generado
+    /// por el servidor (código de referencia con prefijo HEL-/CON-/EXT-),
+    /// mensajes flash con TempData y patrón POST-Redirect-GET.
+    ///
+    /// Acciones:
+    ///   Index (GET)   listado + formulario vacío.
+    ///   Nuevo (GET)   formulario vacío para crear.
+    ///   Editar (GET)  formulario precargado con la opción indicada.
+    ///   Guardar (POST) inserta o actualiza.
+    ///   Eliminar (POST) elimina por código.
+    ///   CodigoSugerido (GET, JSON) vista previa del código a asignar.
+    /// </summary>
+    [FiltroAutenticacion]
+    public abstract class CatalogoControllerBase : Controller
+    {
+        protected abstract string Tipo { get; }          // "HEL" | "CON" | "EXT"
+        protected abstract string NombreEntidad { get; } // "Helado" | "Cono" | "Extra"
+
+        private CatalogoRepository Repositorio()
+        {
+            return new CatalogoRepository(Tipo);
+        }
+
+        [HttpGet]
+        public ActionResult Index()
+        {
+            CargarMensajesFlash();
+            return VistaListado();
+        }
+
+        [HttpGet]
+        public ActionResult Nuevo()
+        {
+            CargarMensajesFlash();
+            ViewBag.ModoEdicion = false;
+            ViewBag.Opcion = new OpcionCatalogo { Activo = true };
+            ViewBag.Opciones = Repositorio().Listar();
+            return View("Index");
+        }
+
+        [HttpGet]
+        public ActionResult Editar(string codigo)
+        {
+            CargarMensajesFlash();
+            OpcionCatalogo opcion = null;
+            try
+            {
+                int codigoNumerico;
+                if (int.TryParse(Normalizar(codigo), out codigoNumerico))
+                {
+                    var repositorio = Repositorio();
+                    opcion = repositorio.Listar().FirstOrDefault(o => o.Codigo == codigoNumerico);
+                }
+            }
+            catch (Exception)
+            {
+                TempData[FlashError] = "No se pudo conectar con la base de datos. "
+                    + "Verifique que SQL Server esté activo y la cadena de conexión en Web.config.";
+                return RedirectToAction("Index");
+            }
+
+            if (opcion == null)
+            {
+                TempData[FlashError] = "No se encontró la opción solicitada.";
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.ModoEdicion = true;
+            ViewBag.Opcion = opcion;
+            ViewBag.Opciones = Repositorio().Listar();
+            return View("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Guardar(string txtCodigo, string txtNombre, string cmbImagen,
+            string chkActivo, string codigoOriginal)
+        {
+            string nombre = Normalizar(txtNombre);
+            string imagen = Normalizar(cmbImagen);
+            string original = Normalizar(codigoOriginal);
+            bool esEdicion = original.Length > 0;
+            bool activo = !string.IsNullOrEmpty(chkActivo);
+            var repositorio = Repositorio();
+
+            if (nombre.Length == 0)
+            {
+                return DevolverFormulario(null, original,
+                    "Ingrese el nombre de la opción: el código de referencia se genera a partir de él.");
+            }
+            if (nombre.Length > 40)
+            {
+                return DevolverFormulario(null, original,
+                    "El nombre de la opción admite hasta 40 caracteres.");
+            }
+            if (imagen.Length == 0)
+            {
+                return DevolverFormulario(null, original,
+                    "Seleccione la imagen representativa de la opción.");
+            }
+
+            try
+            {
+                if (!esEdicion)
+                {
+                    // El código de referencia nunca se digita: se genera a
+                    // partir del nombre con el prefijo del tipo.
+                    string codref = repositorio.GenerarCodref(nombre);
+                    if (codref.Length == 0)
+                    {
+                        return DevolverFormulario(null, original,
+                            "No se pudo generar un código de referencia para ese nombre: "
+                            + "ya existen todas las combinaciones posibles.");
+                    }
+                    repositorio.Insertar(new OpcionCatalogo
+                    {
+                        CodRef = codref,
+                        Nombre = nombre,
+                        Imagen = imagen,
+                        Activo = activo
+                    });
+                    TempData[FlashExito] = NombreEntidad + " " + codref + " creado correctamente. "
+                        + "El código de referencia se generó automáticamente.";
+                }
+                else
+                {
+                    int codigo;
+                    if (!int.TryParse(original, out codigo) || !repositorio.Existe(codigo))
+                    {
+                        return DevolverFormulario(null, original,
+                            "No se encontró la opción con código " + original + ".");
+                    }
+                    repositorio.Actualizar(codigo, nombre, imagen, activo);
+                    TempData[FlashExito] = NombreEntidad + " " + original + " actualizado correctamente.";
+                }
+            }
+            catch (SqlException ex)
+            {
+                return DevolverFormulario(null, original, MensajeBaseDatos(ex));
+            }
+            catch (Exception)
+            {
+                return DevolverFormulario(null, original,
+                    "No se pudo conectar con la base de datos. "
+                    + "Verifique que SQL Server esté activo y la cadena de conexión en Web.config.");
+            }
+
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Eliminar(string codigo)
+        {
+            string cod = Normalizar(codigo);
+            try
+            {
+                int codigoNumerico;
+                if (!int.TryParse(cod, out codigoNumerico))
+                {
+                    TempData[FlashError] = "Indique el código de la opción a eliminar.";
+                    return RedirectToAction("Index");
+                }
+                if (Repositorio().Eliminar(codigoNumerico))
+                {
+                    TempData[FlashExito] = NombreEntidad + " " + cod + " eliminado correctamente.";
+                }
+                else
+                {
+                    TempData[FlashError] = "No se encontró la opción con código " + cod + ".";
+                }
+            }
+            catch (SqlException ex)
+            {
+                // La opción puede estar referenciada por pedidos registrados.
+                if (ex.Number == 547)
+                {
+                    TempData[FlashError] = "La opción tiene pedidos registrados: "
+                        + "no se puede eliminar. Desmárquela como inactiva en su lugar.";
+                }
+                else
+                {
+                    TempData[FlashError] = MensajeBaseDatos(ex);
+                }
+            }
+            catch (Exception)
+            {
+                TempData[FlashError] = "No se pudo conectar con la base de datos. "
+                    + "Verifique que SQL Server esté activo y la cadena de conexión en Web.config.";
+            }
+
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Vista previa (JSON) del código de referencia que se asignará,
+        /// usada por el campo de solo lectura del formulario. El código
+        /// definitivo lo vuelve a calcular Guardar en el servidor.
+        /// </summary>
+        [HttpGet]
+        public JsonResult CodigoSugerido(string descripcion)
+        {
+            string nombre = Normalizar(descripcion);
+            string codigo = nombre.Length == 0 ? string.Empty : Repositorio().GenerarCodref(nombre);
+            return Json(new { codigo = codigo }, JsonRequestBehavior.AllowGet);
+        }
+
+        /// <summary>Imágenes disponibles para el combobox del formulario.</summary>
+        protected List<string> ImagenesDisponibles()
+        {
+            List<string> imagenes = new List<string>();
+            string carpeta = Server.MapPath("~/resources/catalogo");
+            try
+            {
+                if (Directory.Exists(carpeta))
+                {
+                    imagenes.AddRange(Directory.GetFiles(carpeta)
+                        .Select(Path.GetFileName)
+                        .Where(a => a.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+                                 || a.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                                 || a.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                                 || a.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(a => a));
+                }
+            }
+            catch (Exception)
+            {
+                // Sin carpeta de imágenes el combobox queda vacío.
+            }
+            return imagenes;
+        }
+
+        private ActionResult DevolverFormulario(OpcionCatalogo opcion, string codigoOriginal, string error)
+        {
+            bool esEdicion = !string.IsNullOrEmpty(codigoOriginal);
+            if (opcion == null)
+            {
+                opcion = new OpcionCatalogo { Activo = true };
+            }
+            ViewBag.ModoEdicion = esEdicion;
+            ViewBag.CodigoOriginal = esEdicion ? codigoOriginal : string.Empty;
+            ViewBag.Opcion = opcion;
+            ViewBag.Opciones = Repositorio().Listar();
+            ViewBag.Imagenes = ImagenesDisponibles();
+            ViewBag.MensajeError = error;
+            return View("Index");
+        }
+
+        private ViewResult VistaListado()
+        {
+            ViewBag.ModoEdicion = ViewBag.ModoEdicion ?? false;
+            ViewBag.CodigoOriginal = ViewBag.CodigoOriginal ?? string.Empty;
+            ViewBag.Opcion = ViewBag.Opcion ?? new OpcionCatalogo { Activo = true };
+            ViewBag.Opciones = Repositorio().Listar();
+            ViewBag.Imagenes = ImagenesDisponibles();
+            return View("Index");
+        }
+
+        private void CargarMensajesFlash()
+        {
+            object exito = TempData[FlashExito];
+            object error = TempData[FlashError];
+
+            if (exito != null)
+            {
+                ViewBag.MensajeExito = exito.ToString();
+            }
+            if (error != null)
+            {
+                ViewBag.MensajeError = error.ToString();
+            }
+        }
+
+        protected const string FlashExito = "CatalogoMensajeExito";
+        protected const string FlashError = "CatalogoMensajeError";
+
+        private static string Normalizar(string valor)
+        {
+            return valor == null ? "" : valor.Trim();
+        }
+
+        /// <summary>Traduce los errores de base de datos más comunes del CRUD.</summary>
+        private static string MensajeBaseDatos(SqlException ex)
+        {
+            if (ex.Number == 2601 || ex.Number == 2627)
+            {
+                return "Ya existe una opción con el código ingresado.";
+            }
+            return "Error de base de datos: " + ex.Message;
+        }
+    }
+}

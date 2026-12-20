@@ -1,0 +1,18 @@
+@{
+    ViewBag.Title = "Módulo en desarrollo";
+}
+<header class="encabezado">
+    <div class="bienvenida">Men&uacute; dinámico</div>
+    <div class="titulo">@ViewBag.Modulo</div>
+    <div class="texto">M&oacute;dulo en desarrollo</div>
+</header>
+
+<div class="crud-card">
+    <p class="texto-modulo">
+        Esta opci&oacute;n del men&uacute; est&aacute; asignada a su perfil pero el
+        m&oacute;dulo todav&iacute;a no est&aacute; implementado en el aplicativo.
+    </p>
+    <div class="form-acciones">
+        <a class="btn-secundario" href="@Url.Action("Index", "Bienvenida")">Volver al inicio</a>
+    </div>
+</div>

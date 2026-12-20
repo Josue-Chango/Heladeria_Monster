@@ -1,0 +1,168 @@
+@using WebConMVCDotnet.Models
+@{
+    Layout = null;
+
+    Departamento departamento = ViewBag.Departamento as Departamento ?? new Departamento();
+    bool modoEdicion = ViewBag.ModoEdicion != null && (bool)ViewBag.ModoEdicion;
+    string codigoOriginal = ViewBag.CodigoOriginal as string ?? string.Empty;
+    List<Departamento> departamentos = ViewBag.Departamentos as List<Departamento> ?? new List<Departamento>();
+    string mensajeExito = ViewBag.MensajeExito as string;
+    string mensajeError = ViewBag.MensajeError as string;
+
+    string codigoFormulario = departamento.CodigoDepart ?? string.Empty;
+    string descriFormulario = departamento.DescriDeparta ?? string.Empty;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Departamentos | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+    <header class="encabezado">
+        <div class="bienvenida">SUBSISTEMA DE PERSONAL</div>
+        <div class="titulo">Gestión de Departamentos</div>
+        <div class="texto">Tabla DEPARTAMENTO (PEDEP_DEPAR) &middot; SIGH</div>
+    </header>
+
+    <main class="crud-page">
+        @if (!string.IsNullOrEmpty(mensajeExito))
+        {
+            <div class="alerta-exito" role="status">@mensajeExito</div>
+        }
+
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alerta-error" role="alert">@mensajeError</div>
+        }
+
+        <section class="crud-card" aria-labelledby="tituloFormulario">
+            <h2 id="tituloFormulario">@(modoEdicion ? "Editar departamento" : "Nuevo departamento")</h2>
+
+            <form action="@Url.Action("Guardar", "Departamento")" method="post" class="crud-form">
+                @Html.AntiForgeryToken()
+                @if (modoEdicion && !string.IsNullOrEmpty(codigoOriginal))
+                {
+                    <input type="hidden" name="codigoOriginal" value="@codigoOriginal" />
+                }
+
+                <div class="campo campo-codigo">
+                    <label for="txtCodigo">Código</label>
+                    <input type="text" id="txtCodigo" name="txtCodigo" maxlength="3" readonly="readonly"
+                           value="@codigoFormulario" placeholder="Se genera del nombre" />
+                    <small class="ayuda-campo">
+                        @(modoEdicion
+                            ? "El código no se puede modificar."
+                            : "Se genera automáticamente: las 3 primeras letras de la descripción; si ya existe, usa la siguiente letra del nombre.")
+                    </small>
+                </div>
+
+                <div class="campo">
+                    <label for="txtDescripcion">Descripción</label>
+                    <input type="text" id="txtDescripcion" name="txtDescripcion"
+                           maxlength="50" required
+                           value="@descriFormulario"
+                           placeholder="Ej.: VENTAS" />
+                    <small class="ayuda-campo">Máximo 50 caracteres.</small>
+                </div>
+
+                <div class="form-acciones">
+                    <button type="submit" class="btn-guardar">
+                        @(modoEdicion ? "Guardar cambios" : "Guardar")
+                    </button>
+                    @if (modoEdicion)
+                    {
+                        <a class="btn-secundario" href="@Url.Action("Index", "Departamento")">Cancelar</a>
+                    }
+                </div>
+            </form>
+        </section>
+
+        <section class="crud-card" aria-labelledby="tituloListado">
+            <h2 id="tituloListado">Departamentos registrados</h2>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (departamentos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="tabla-vacia">No hay departamentos registrados.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (Departamento dep in departamentos)
+                            {
+                                <tr>
+                                    <td>@dep.CodigoDepart</td>
+                                    <td>@dep.DescriDeparta</td>
+                                    <td class="celda-acciones">
+                                        <a class="btn-editar"
+                                           href="@Url.Action("Editar", "Departamento", new { codigo = dep.CodigoDepart })">Editar</a>
+
+                                        <form action="@Url.Action("Eliminar", "Departamento")" method="post" class="form-eliminar"
+                                              onsubmit="return confirm('¿Eliminar este departamento?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="codigo" value="@dep.CodigoDepart" />
+                                            <button type="submit" class="btn-eliminar">Eliminar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+    </main>
+
+    @if (!modoEdicion)
+    {
+        <!-- Vista previa del código automático: se consulta al servidor
+             mientras se escribe la descripción; el campo es de solo lectura. -->
+        <script>
+            (function () {
+                var descripcion = document.getElementById('txtDescripcion');
+                var codigo = document.getElementById('txtCodigo');
+                var url = '@Url.Action("CodigoSugerido", "Departamento")';
+                var temporizador = null;
+
+                function previsualizar() {
+                    var texto = descripcion.value.trim();
+                    window.clearTimeout(temporizador);
+                    if (!texto) { codigo.value = ''; return; }
+                    temporizador = window.setTimeout(function () {
+                        fetch(url + '?descripcion=' + encodeURIComponent(texto))
+                            .then(function (respuesta) { return respuesta.json(); })
+                            .then(function (datos) { codigo.value = datos.codigo || ''; })
+                            .catch(function () {
+                                // Sin conexión: vista previa simple con las
+                                // primeras letras; el código real lo asigna el servidor.
+                                var letras = texto.toUpperCase().replace(/[^A-ZÑÁÉÍÓÚÜ]/g, '');
+                                codigo.value = (letras + 'XXX').substring(0, 3);
+                            });
+                    }, 250);
+                }
+
+                descripcion.addEventListener('input', previsualizar);
+            })();
+        </script>
+    }
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

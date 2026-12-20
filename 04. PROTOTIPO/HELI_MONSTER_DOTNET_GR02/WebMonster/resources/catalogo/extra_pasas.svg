@@ -1,0 +1,5 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <ellipse cx="100" cy="182" rx="62" ry="9" fill="#000" opacity="0.07"/>
+  <ellipse cx="88" cy="86" rx="16" ry="12" fill="#6d4c41" transform="rotate(-15 88 86)"/><ellipse cx="116" cy="78" rx="16" ry="12" fill="#5d4037" transform="rotate(20 116 78)"/><ellipse cx="100" cy="106" rx="16" ry="12" fill="#4e342e" transform="rotate(-5 100 106)"/><ellipse cx="126" cy="106" rx="15" ry="11" fill="#6d4c41" transform="rotate(10 126 106)"/><ellipse cx="74" cy="108" rx="15" ry="11" fill="#5d4037" transform="rotate(-20 74 108)"/><path d="M86 82 q3 -4 6 0 M113 74 q3 -4 6 0" stroke="#d7ccc8" stroke-width="2" fill="none"/>
+  <text x="100" y="196" text-anchor="middle" font-family="Segoe UI, Arial" font-size="13" font-weight="600" fill="#5d4037">Pasas</text>
+</svg>

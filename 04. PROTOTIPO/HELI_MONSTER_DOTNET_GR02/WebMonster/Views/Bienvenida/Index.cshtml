@@ -1,0 +1,60 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Bienvenida";
+    List<OpcionMenu> accesos = ViewBag.Accesos as List<OpcionMenu> ?? new List<OpcionMenu>();
+    List<Perfil> perfiles = ViewBag.Perfiles as List<Perfil> ?? new List<Perfil>();
+}
+<header class="encabezado">
+    <div class="bienvenida">Menú dinámico &middot; opción 001</div>
+    <div class="titulo">Bienvenido a la Heladería Master Monster</div>
+    <div class="texto">Sistema Integral de Heladería (SIHM) &middot; GR02</div>
+</header>
+
+<section class="bienvenida-hero">
+    <img src="@Url.Content("~/resources/monster_logo.svg")" alt="Logo de la heladería" />
+    <div>
+        <h1>¡Hola, @ViewBag.NombreCuenta!</h1>
+        <p>Los accesos de esta página reflejan las opciones de menú asignadas a su perfil.</p>
+        <div class="perfil-tags">
+            @foreach (Perfil perfil in perfiles)
+            {
+                <span title="@perfil.DescPerfil">@perfil.CodPerfil</span>
+            }
+        </div>
+    </div>
+</section>
+
+<section aria-label="Accesos del menú dinámico">
+    @if (accesos.Count == 0)
+    {
+        <div class="crud-card">
+            <p class="texto-modulo">
+                No hay opciones de menú asignadas a su perfil.
+                Contacte al administrador o revise
+                <a href="@Url.Action("Index", "MenuDinamico")">Asignar opciones a perfil</a>.
+            </p>
+        </div>
+    }
+    <div class="accesos">
+        @foreach (OpcionMenu opcion in accesos)
+        {
+            if (opcion.TieneEnlace())
+            {
+                <a class="acceso" href="@Url.Content("~" + opcion.Enlace)">
+                    <div class="nombre">@opcion.NombreOpcion</div>
+                    <div class="sistema">Opción @opcion.CodOpcion</div>
+                </a>
+            }
+            else
+            {
+                <a class="acceso futuro"
+                   href="@Url.Action("EnDesarrollo", "MenuDinamico", new { modulo = opcion.NombreOpcion })">
+                    <div class="nombre">@opcion.NombreOpcion</div>
+                    <div class="sistema">Módulo en desarrollo &middot; opción @opcion.CodOpcion</div>
+                </a>
+            }
+        }
+    </div>
+</section>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Pedido")">Ir al formulario de pedidos &rarr;</a></p>

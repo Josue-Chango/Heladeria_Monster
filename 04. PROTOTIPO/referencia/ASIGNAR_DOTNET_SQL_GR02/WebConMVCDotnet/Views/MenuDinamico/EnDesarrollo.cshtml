@@ -1,0 +1,44 @@
+@{
+    Layout = null;
+
+    // Pantalla «Módulo en desarrollo» (port de en_desarrollo.jsp del aplicativo
+    // Java): se muestra cuando una opción del Menú Dinámico todavía no tiene
+    // módulo asociado en el aplicativo.
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>M&oacute;dulo en desarrollo | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+
+    <main class="crud-page">
+        <section class="crud-card tarjeta-desarrollo">
+            <div class="icono-desarrollo">&#128679;</div>
+            <h2>@ViewBag.Modulo</h2>
+            <p class="desarrollo-texto">
+                Este m&oacute;dulo a&uacute;n no est&aacute; implementado en el
+                aplicativo. La opci&oacute;n existe en el Men&uacute; Din&aacute;mico
+                y aparecer&aacute; habilitada cuando su desarrollo termine.
+            </p>
+            <p class="desarrollo-nota">
+                Mientras tanto puede desactivarla para un perfil en la pantalla
+                de permisos del Men&uacute; Din&aacute;mico (Seguridad &middot;
+                Agregar Opciones a Perfil).
+            </p>
+            <div class="form-acciones desarrollo-acciones">
+                <a class="btn-secundario" href="@Url.Action("Menu", "MenuDinamico")">Volver al men&uacute;</a>
+                <a class="btn-secundario" href="@Url.Action("Index", "Bienvenida")">Volver al inicio</a>
+            </div>
+        </section>
+    </main>
+
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

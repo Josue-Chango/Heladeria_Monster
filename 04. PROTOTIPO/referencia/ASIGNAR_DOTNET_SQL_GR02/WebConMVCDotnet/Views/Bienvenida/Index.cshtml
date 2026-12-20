@@ -1,0 +1,118 @@
+@using WebConMVCDotnet.Models
+@model WebConMVCDotnet.Models.Usuario
+@{
+    Layout = null;
+
+    Persona persona = Model != null ? Model.Persona : null;
+    List<Perfil> perfiles = Model != null && Model.Perfiles != null ? Model.Perfiles : new List<Perfil>();
+
+    string foto = persona != null && persona.Foto != null ? persona.Foto : string.Empty;
+    bool tieneFoto = !string.IsNullOrWhiteSpace(foto);
+    string fechaCrea = Model != null && Model.FechaCrea.HasValue
+        ? Model.FechaCrea.Value.ToString("dd/MM/yyyy HH:mm")
+        : "No registrada";
+    string estado = Model != null && Model.DescEstado != null ? Model.DescEstado : "SIN ESTADO";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bienvenido | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+    <header class="encabezado">
+        <div class="bienvenida">SESIÓN INICIADA CORRECTAMENTE</div>
+        <div class="titulo">Bienvenido/a, @(persona != null ? persona.NombreCompleto : "")</div>
+        <div class="texto">Subsistema de Seguridad &middot; SIGH</div>
+    </header>
+
+    <main class="dashboard">
+        <section class="info-card" aria-labelledby="tituloPersona">
+            <h2 id="tituloPersona">Datos de la persona</h2>
+
+            <div class="persona-resumen">
+                @if (tieneFoto)
+                {
+                    <img class="foto-perfil"
+                         src="@Url.Content("~/resources/" + HttpUtility.HtmlEncode(foto))"
+                         alt="Foto de @(persona != null ? persona.NombreCompleto : "")" />
+                }
+                else
+                {
+                    <div class="foto-perfil foto-placeholder" aria-hidden="true">S/F</div>
+                }
+
+                <dl class="dl-usuario">
+                    <dt>Nombres</dt>
+                    <dd>@(persona != null ? persona.NombresPersona : "")</dd>
+
+                    <dt>Apellidos</dt>
+                    <dd>@(persona != null ? persona.ApellidosPersona : "")</dd>
+
+                    <dt>Cédula</dt>
+                    <dd>@(persona != null ? persona.Cedula : "")</dd>
+
+                    <dt>Pasaporte</dt>
+                    <dd>@(persona != null ? persona.Pasaporte : "")</dd>
+
+                    <dt>Correo</dt>
+                    <dd>@(persona != null ? persona.Email : "")</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="info-card" aria-labelledby="tituloCuenta">
+            <h2 id="tituloCuenta">Cuenta de usuario</h2>
+
+            <dl class="dl-usuario">
+                <dt>Código</dt>
+                <dd>@(persona != null ? persona.CodigoPersona : "")</dd>
+
+                <dt>Usuario de acceso</dt>
+                <dd><strong>@(string.IsNullOrEmpty(ViewBag.UsuarioAcceso as string) ? Html.Raw("&mdash;") : Html.Encode(ViewBag.UsuarioAcceso))</strong></dd>
+
+                <dt>Estado</dt>
+                <dd>
+                    <span class="estado-badge @(Model != null && Model.Activo ? "estado-activo" : "estado-inactivo")">
+                        @estado
+                    </span>
+                </dd>
+
+                <dt>Creado el</dt>
+                <dd>@fechaCrea</dd>
+            </dl>
+
+            <h3>Perfiles asignados</h3>
+            <ul class="perfil-list">
+                @if (perfiles.Count == 0)
+                {
+                    <li class="sin-perfiles">Sin perfiles asignados</li>
+                }
+                else
+                {
+                    foreach (Perfil perfil in perfiles)
+                    {
+                        <li>
+                            <strong>@perfil.DescPerfil</strong>
+                            <small>@perfil.CodPerfil</small>
+                        </li>
+                    }
+                }
+            </ul>
+
+            @* Los módulos se acceden desde la barra del Menú Dinámico
+                 (arriba), según los permisos del perfil del usuario. *@
+
+            <div class="form-logout">
+                <a class="btn-logout" href="@Url.Action("Logout", "Account")">Cerrar sesión</a>
+            </div>
+        </section>
+    </main>
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

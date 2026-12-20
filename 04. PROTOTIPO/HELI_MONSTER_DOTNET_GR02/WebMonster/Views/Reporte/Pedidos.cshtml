@@ -1,0 +1,73 @@
+@model System.Data.DataSet
+@{
+    Layout = null;
+    System.Data.DataTable tabla = Model.Tables["Pedidos"];
+    string usuario = ViewBag.Usuario as string ?? "";
+    string fecha = ViewBag.Fecha as string ?? "";
+    int total = ViewBag.Total != null ? Convert.ToInt32(ViewBag.Total) : tabla.Rows.Count;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Reporte de pedidos | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/reportes.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="rp-acciones">
+        <button type="button" class="btn-guardar" onclick="window.print();">Imprimir / Guardar PDF</button>
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+    </div>
+
+    <div class="rp-pagina">
+        <header class="rp-cabecera">
+            <h1>Reporte de pedidos confirmados</h1>
+            <p class="rp-eslogan">Heladería Master Monster &middot; SIHM GR02</p>
+            <div class="rp-meta">
+                <span>Generado por: @usuario</span>
+                <span>Fecha: @fecha</span>
+                <span>Pedidos: @total</span>
+            </div>
+        </header>
+
+        <table class="rp-tabla">
+            <thead>
+                <tr>
+                    <th>N.º pedido</th>
+                    <th>Fecha de confirmaci&oacute;n</th>
+                    <th>Cliente</th>
+                    <th>C&eacute;dula</th>
+                    <th>Helado</th>
+                    <th>Cono</th>
+                    <th>Extras</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow fila in tabla.Rows)
+                {
+                    <tr>
+                        <td>HEP-@Convert.ToInt64(fila["HEPED_CODIGO"]).ToString("D8")</td>
+                        <td>@Convert.ToDateTime(fila["HEPED_FECCON"]).ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@fila["CLIENTE"]</td>
+                        <td>@fila["HECLI_CEDULA"]</td>
+                        <td>@fila["HEHEL_NOMBRE"]</td>
+                        <td>@fila["HECON_NOMBRE"]</td>
+                        <td style="text-align: center;">@fila["EXTRAS_N"]</td>
+                        <td>@fila["HEPED_OBSERV"]</td>
+                    </tr>
+                }
+                @if (tabla.Rows.Count == 0)
+                {
+                    <tr><td colspan="8" class="tabla-vacia">No hay pedidos registrados.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        <footer class="rp-pie">
+            <span>Heladería Master Monster &middot; M&oacute;dulo de Reportes</span>
+            <span>Listado generado desde SQL Server (HEPED_PEDIDO + HECLI_CLIENTE + HEPXE_PEDIDO_EXTRA)</span>
+        </footer>
+    </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+@{
+    /*
+     * Plantilla compartida de las páginas privadas del aplicativo.
+     * Incluye la barra de menú dinámico (generada según los perfiles de la
+     * cuenta en sesión) y el pie de página de la Heladería Master Monster.
+     */
+    var cuenta = Session["Cuenta"] as WebMonster.Models.CuentaAutenticada;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+    @RenderSection("Estilos", required: false)
+</head>
+<body>
+    @if (cuenta != null)
+    {
+        @Html.Partial("_MenuDinamico")
+    }
+
+    @RenderBody()
+
+    <footer class="pie">
+        <span>Heladería Master Monster &middot; SIHM GR02</span>
+        <span>Sistema Integral de Heladería &middot; ASP.NET MVC 5 + SQL Server</span>
+    </footer>
+
+    <script src="@Url.Content("~/Scripts/menu_barra.js")" defer></script>
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

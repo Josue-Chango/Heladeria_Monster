@@ -1,0 +1,221 @@
+@using System.Web
+@{
+    Layout = null;
+
+    // CRUD de la tabla CARGO (PECAR_CARGO) del diagrama de Personal.
+    // Equivalente a cargo.jsp del proyecto Java.
+
+    string filtro = ViewBag.FiltroDepartamento as string ?? string.Empty;
+    bool edicion = ViewBag.ModoEdicion ?? false;
+    WebConMVCDotnet.Models.Cargo cargo = ViewBag.Cargo as WebConMVCDotnet.Models.Cargo
+        ?? new WebConMVCDotnet.Models.Cargo();
+    List<WebConMVCDotnet.Models.Departamento> departamentos = ViewBag.Departamentos
+        as List<WebConMVCDotnet.Models.Departamento> ?? new List<WebConMVCDotnet.Models.Departamento>();
+    List<WebConMVCDotnet.Models.Cargo> cargos = ViewBag.Cargos as List<WebConMVCDotnet.Models.Cargo>
+        ?? new List<WebConMVCDotnet.Models.Cargo>();
+
+    string mensajeExito = ViewBag.MensajeExito as string;
+    string mensajeError = ViewBag.MensajeError as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cargos | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+    <header class="encabezado">
+        <div class="bienvenida">SUBSISTEMA DE PERSONAL</div>
+        <div class="titulo">Gestión de Cargos</div>
+        <div class="texto">Cargos por departamento (PECAR_CARGO) &middot; SIGH</div>
+    </header>
+
+    <main class="crud-page">
+        @if (!string.IsNullOrEmpty(mensajeExito))
+        {
+            <div class="alerta-exito" role="status">@mensajeExito</div>
+        }
+
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alerta-error" role="alert">@mensajeError</div>
+        }
+
+        <section class="crud-card" aria-labelledby="tituloFormulario">
+            <h2 id="tituloFormulario">@(edicion ? "Editar cargo" : "Nuevo cargo")</h2>
+            @if (departamentos.Count == 0)
+            {
+                <p>Primero <a href="@Url.Action("Index", "Departamento")">registre un departamento</a> para crear cargos.</p>
+            }
+            <form action="@Url.Action("Guardar", "Cargo")" method="post" class="crud-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="filtroDepartamento" value="@filtro" />
+                <input type="hidden" name="modo" value="@(edicion ? "editar" : "nuevo")" />
+                <input type="hidden" name="originalDepartamento" value="@(edicion ? cargo.CodigoDepart : "")" />
+                <input type="hidden" name="originalCodigo" value="@(edicion ? cargo.CodigoCargo : "")" />
+
+                <div class="campo">
+                    <label for="departamento">Departamento</label>
+                    @if (edicion)
+                    {
+                        <input type="text" id="departamento" value="@cargo.CodigoDepart" readonly />
+                    }
+                    else
+                    {
+                        <select id="departamento" name="txtDepartamento" required>
+                            <option value="">Seleccione un departamento</option>
+                            @foreach (WebConMVCDotnet.Models.Departamento depElegido in departamentos)
+                            {
+                                <option value="@depElegido.CodigoDepart"
+                                        @(depElegido.CodigoDepart == cargo.CodigoDepart ? Html.Raw("selected") : Html.Raw(""))>
+                                    @depElegido.CodigoDepart — @depElegido.DescriDeparta
+                                </option>
+                            }
+                        </select>
+                    }
+                </div>
+                <div class="campo campo-codigo">
+                    <label for="codigo">Código del cargo</label>
+                    <input type="text" id="codigo" name="txtCodigo" maxlength="3" readonly="readonly"
+                           value="@cargo.CodigoCargo" placeholder="Se genera del nombre" />
+                    <small class="ayuda-campo">
+                        @(edicion
+                            ? "El código no se puede modificar."
+                            : "Se genera automáticamente: las 3 primeras letras de la descripción; si ya existe en el departamento, usa la siguiente letra del nombre.")
+                    </small>
+                </div>
+                <div class="campo">
+                    <label for="descripcion">Descripción</label>
+                    <input type="text" id="descripcion" name="txtDescripcion"
+                           maxlength="50" required
+                           value="@cargo.DescriCargo" placeholder="Ej.: Administrador" />
+                    <small class="ayuda-campo">Máximo 50 caracteres.@(edicion ? " El departamento y el código se conservan." : "")</small>
+                </div>
+                <div class="form-acciones">
+                    <button type="submit" class="btn-guardar" @(departamentos.Count == 0 && !edicion ? Html.Raw("disabled") : Html.Raw(""))>
+                        @(edicion ? "Guardar cambios" : "Guardar cargo")
+                    </button>
+                    <a class="btn-secundario" href="@Url.Action("Index", "Cargo", new { filtroDepartamento = filtro })">Cancelar</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="crud-card" aria-labelledby="tituloListado">
+            <h2 id="tituloListado">Cargos registrados</h2>
+
+            <form action="@Url.Action("Index", "Cargo")" method="get" class="crud-form" role="search">
+                <div class="campo">
+                    <label for="filtroDepartamento">Buscar cargos por departamento</label>
+                    <select id="filtroDepartamento" name="filtroDepartamento"
+                            onchange="this.form.submit()">
+                        <option value="">Todos los departamentos</option>
+                        @foreach (WebConMVCDotnet.Models.Departamento dep in departamentos)
+                        {
+                            <option value="@dep.CodigoDepart" @(dep.CodigoDepart == filtro ? Html.Raw("selected") : Html.Raw(""))>
+                                @dep.CodigoDepart — @dep.DescriDeparta
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="form-acciones"><button type="submit" class="btn-guardar">Consultar</button></div>
+            </form>
+
+            <p role="status">@cargos.Count cargo(s) encontrado(s).</p>
+
+            <div class="tabla-contenedor">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Departamento</th>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (cargos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="tabla-vacia">
+                                    @(filtro.Length == 0
+                                        ? "No hay cargos registrados."
+                                        : "No hay cargos registrados en el departamento seleccionado.")
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            foreach (WebConMVCDotnet.Models.Cargo unCargo in cargos)
+                            {
+                                <tr>
+                                    <td>@unCargo.CodigoDepart — @unCargo.DescriDepart</td>
+                                    <td>@unCargo.CodigoCargo</td>
+                                    <td>@unCargo.DescriCargo</td>
+                                    <td class="celda-acciones">
+                                        <a class="btn-editar"
+                                           href="@Url.Action("Editar", "Cargo", new { departamento = unCargo.CodigoDepart, codigo = unCargo.CodigoCargo, filtroDepartamento = filtro })">Editar</a>
+
+                                        <form action="@Url.Action("Eliminar", "Cargo")" method="post" class="form-eliminar"
+                                              onsubmit="return confirm('¿Eliminar este cargo?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="filtroDepartamento" value="@filtro" />
+                                            <input type="hidden" name="departamento" value="@unCargo.CodigoDepart" />
+                                            <input type="hidden" name="codigo" value="@unCargo.CodigoCargo" />
+                                            <button type="submit" class="btn-eliminar">Eliminar</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+    </main>
+
+    @if (!edicion)
+    {
+        <!-- Vista previa del código automático: depende del departamento
+             seleccionado y de la descripción; el campo es de solo lectura. -->
+        <script>
+            (function () {
+                var departamento = document.getElementById('departamento');
+                var descripcion = document.getElementById('descripcion');
+                var codigo = document.getElementById('codigo');
+                var url = '@Url.Action("CodigoSugerido", "Cargo")';
+                var temporizador = null;
+
+                function previsualizar() {
+                    var dep = departamento ? departamento.value : '';
+                    var texto = descripcion.value.trim();
+                    window.clearTimeout(temporizador);
+                    if (!texto) { codigo.value = ''; return; }
+                    temporizador = window.setTimeout(function () {
+                        fetch(url + '?departamento=' + encodeURIComponent(dep)
+                                + '&descripcion=' + encodeURIComponent(texto))
+                            .then(function (respuesta) { return respuesta.json(); })
+                            .then(function (datos) { codigo.value = datos.codigo || ''; })
+                            .catch(function () {
+                                // Sin conexión: vista previa simple con las
+                                // primeras letras; el código real lo asigna el servidor.
+                                var letras = texto.toUpperCase().replace(/[^A-ZÑÁÉÃÓÚÜ]/g, '');
+                                codigo.value = (letras + 'XXX').substring(0, 3);
+                            });
+                    }, 250);
+                }
+
+                descripcion.addEventListener('input', previsualizar);
+                if (departamento) departamento.addEventListener('change', previsualizar);
+            })();
+        </script>
+    }
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

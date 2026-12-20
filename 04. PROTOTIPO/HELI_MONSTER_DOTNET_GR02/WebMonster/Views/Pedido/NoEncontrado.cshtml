@@ -1,0 +1,31 @@
+@{
+    ViewBag.Title = "Pedido no encontrado";
+}
+@section Estilos {
+    <link href="@Url.Content("~/Content/pedidos.css")" rel="stylesheet" type="text/css" />
+}
+<header class="encabezado">
+    <div class="bienvenida">M&oacute;dulo de pedidos &middot; consulta</div>
+    <div class="titulo">Pedido no encontrado</div>
+</header>
+
+<div class="resumen-factura">
+    <div class="alerta-error" style="margin: 0 0 14px;" role="alert">
+        @if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
+        {
+            @ViewBag.MensajeError
+        }
+        else
+        {
+            <text>El pedido consultado no existe (MSG-009).</text>
+        }
+    </div>
+    <p class="texto-modulo">
+        No se muestran datos de otro pedido (RN-035). Verifique el identificador
+        o registre un pedido nuevo.
+    </p>
+    <div class="form-acciones">
+        <a class="btn-secundario" href="@Url.Action("Index", "Pedido")">Registrar pedido</a>
+        <a class="btn-secundario" href="@Url.Action("MisPedidos", "Pedido")">Mis pedidos</a>
+    </div>
+</div>

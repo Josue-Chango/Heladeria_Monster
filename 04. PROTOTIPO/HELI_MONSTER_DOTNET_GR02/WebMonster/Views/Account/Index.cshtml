@@ -1,0 +1,59 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Iniciar sesión | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <script src="@Url.Content("~/Scripts/login.js")" defer></script>
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-labelledby="tituloLogin">
+            <div class="login-brand">
+                <img src="@Url.Content("~/resources/monster_logo.svg")" alt="" />
+                <span>Master Monster</span>
+            </div>
+            <h1 id="tituloLogin">Inicio de sesión</h1>
+            <p class="login-subtitle">
+                Sistema Integral de Heladería &middot; Tabla <strong>Cuenta</strong>
+            </p>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error))
+            {
+                <div class="alerta-error" role="alert">@ViewBag.Error</div>
+            }
+
+            <form action="@Url.Action("Index", "Account")" method="post"
+                  onsubmit="return validarLogin();" autocomplete="on">
+                @Html.AntiForgeryToken()
+                <label for="identificacion">Usuario de acceso</label>
+                <input type="text" id="identificacion" name="txtUsuario"
+                       maxlength="120" required autofocus
+                       placeholder="Ej.: admin o cliente1"
+                       autocomplete="username"
+                       value="@Request.Form["txtUsuario"]" />
+
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="txtPassword"
+                       maxlength="64" required
+                       placeholder="Ingrese su contraseña"
+                       autocomplete="current-password" />
+
+                <button type="submit" class="btn-login">Ingresar</button>
+            </form>
+
+            <p class="login-hint">
+                Ingrese con el <strong>usuario de acceso</strong> de su cuenta
+                (HECUE_USUARI). La contraseña se verifica contra el hash
+                PBKDF2 almacenado en la base sihm_gr02 (RNF-SEG-011).
+            </p>
+        </section>
+    </main>
+</body>
+</html>

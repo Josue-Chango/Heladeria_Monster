@@ -1,0 +1,59 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Mis pedidos";
+    List<PedidoListado> pedidos = ViewBag.Pedidos as List<PedidoListado> ?? new List<PedidoListado>();
+}
+<header class="encabezado">
+    <div class="bienvenida">M&oacute;dulo de pedidos &middot; consulta</div>
+    <div class="titulo">Mis pedidos</div>
+    <div class="texto">Pedidos confirmados por su cuenta (CU-007, RF-HEL-024)</div>
+</header>
+
+@if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
+{
+    <div class="alerta-error" role="alert">@ViewBag.MensajeError</div>
+}
+
+<div class="crud-card" style="padding: 0; overflow-x: auto;">
+    <table class="tabla-datos">
+        <thead>
+            <tr>
+                <th style="width: 130px;">Pedido</th>
+                <th style="width: 150px;">Fecha de confirmaci&oacute;n</th>
+                <th>Sabor de helado</th>
+                <th>Sabor de cono</th>
+                <th style="width: 90px;">Extras</th>
+                <th>Observaciones</th>
+                <th style="width: 130px;">Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (pedidos.Count == 0)
+            {
+                <tr><td colspan="7" class="tabla-vacia">
+                    A&uacute;n no ha confirmado pedidos.
+                    <a href="@Url.Action("Index", "Pedido")">Registrar el primero</a>.
+                </td></tr>
+            }
+            @foreach (PedidoListado pedido in pedidos)
+            {
+                <tr>
+                    <td><strong>HEP-@pedido.Codigo.ToString("D8")</strong></td>
+                    <td>@pedido.FechaConfirmacion.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@pedido.HeladoNombre</td>
+                    <td>@pedido.ConoNombre</td>
+                    <td>@pedido.CantidadExtras</td>
+                    <td>@pedido.Observaciones</td>
+                    <td>
+                        <div class="acciones-fila">
+                            <a class="editar" href="@Url.Action("Resumen", new { codigo = pedido.Codigo })">Resumen</a>
+                            <a class="editar" href="@Url.Action("Factura", "Reporte", new { codigo = pedido.Codigo })">Factura</a>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Pedido")">&larr; Registrar un pedido nuevo</a></p>

@@ -1,0 +1,170 @@
+/* ============================================================
+   menu_dinamico.css — Barra de navegación del Menú Dinámico
+   ============================================================ */
+.menu-dinamico {
+    background: var(--chocolate, #5d4037);
+    color: #fff;
+    display: flex;
+    align-items: stretch;
+    padding: 0 18px;
+    min-height: 54px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+}
+.menu-marca { display: flex; align-items: center; margin-right: 14px; }
+.menu-marca a {
+    display: flex; align-items: center; gap: 9px;
+    color: #fff; font-weight: 800; font-size: 16px;
+    text-decoration: none;
+}
+.menu-logo { width: 30px; height: 30px; }
+
+.menu-sistemas {
+    list-style: none;
+    display: flex;
+    margin: 0;
+    padding: 0;
+    flex: 1;
+    flex-wrap: wrap;
+}
+.menu-sistema { position: relative; }
+.menu-derecha { margin-left: auto; }
+
+.menu-desplegable {
+    background: transparent;
+    border: none;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 16px 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: inherit;
+}
+.menu-sistema:hover > .menu-desplegable,
+.menu-sistema.menu-abierto > .menu-desplegable { background: rgba(255,255,255,0.12); }
+.menu-flecha { font-size: 11px; opacity: 0.8; }
+
+.menu-opciones {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 250px;
+    background: #fff;
+    color: var(--texto, #3e2723);
+    border: 1px solid var(--borde, #eadfce);
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.16);
+    display: none;
+    z-index: 80;
+}
+.menu-sistema.menu-abierto > .menu-opciones { display: block; }
+.menu-opciones-derecha { left: auto; right: 0; }
+.menu-opciones li a, .menu-opciones li .menu-usuario-info {
+    display: block;
+    padding: 9px 16px;
+    color: var(--texto, #3e2723);
+    text-decoration: none;
+    font-size: 13.5px;
+}
+.menu-opciones li a:hover {
+    background: var(--crema-oscura, #ffeed9);
+    text-decoration: none;
+}
+.menu-opcion-futura { color: #a1887f !important; cursor: help; }
+.menu-seccion-titulo {
+    padding: 8px 16px 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: #a1887f;
+    border-top: 1px solid #f0e8dc;
+    margin-top: 4px;
+}
+.menu-opciones li:first-child .menu-seccion-titulo { border-top: none; margin-top: 0; }
+.menu-usuario-info small {
+    display: inline-block;
+    background: var(--crema-oscura, #ffeed9);
+    border-radius: 999px;
+    padding: 2px 9px;
+    margin: 2px 3px 0 0;
+    font-size: 11px;
+    color: var(--chocolate, #5d4037);
+}
+
+/* Acordeones de la pantalla Gestionar (opciones por perfil) */
+.arbol-opciones .acordeon {
+    background: #fff;
+    border: 1px solid var(--borde, #eadfce);
+    border-radius: 12px;
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.acordeon .cabecera-sistema {
+    width: 100%;
+    text-align: left;
+    background: var(--crema-oscura, #ffeed9);
+    border: none;
+    padding: 12px 16px;
+    font-weight: 700;
+    color: var(--chocolate, #5d4037);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    font-family: inherit;
+}
+.acordeon .cuerpo-sistema { padding: 6px 16px 12px; }
+.opcion-interruptor {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 2px;
+    border-bottom: 1px dashed #f0e8dc;
+}
+.opcion-interruptor:last-child { border-bottom: none; }
+.opcion-interruptor .nombre-opcion { font-size: 14px; }
+.opcion-interruptor .codigo-opcion {
+    font-size: 11px;
+    color: #a1887f;
+    margin-left: 8px;
+}
+.interruptor { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
+.interruptor input { opacity: 0; width: 0; height: 0; }
+.interruptor .deslizador {
+    position: absolute; inset: 0;
+    background: #d7ccc8; border-radius: 999px;
+    transition: background 0.2s ease;
+}
+.interruptor .deslizador::before {
+    content: "";
+    position: absolute;
+    width: 16px; height: 16px;
+    left: 3px; top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+}
+.interruptor input:checked + .deslizador { background: var(--fresa, #e6398a); }
+.interruptor input:checked + .deslizador::before { transform: translateX(20px); }
+.enlace-opcion { font-size: 11.5px; color: #a1887f; }
+
+/* Estado (mensajes AJAX) */
+#mensajeEstado {
+    margin: 14px 26px;
+    padding: 11px 15px;
+    border-radius: 10px;
+    font-size: 14px;
+}
+#mensajeEstado.exito { background: #e8f5e9; border: 1px solid #a5d6a7; color: #1b5e20; }
+#mensajeEstado.error { background: #fdecea; border: 1px solid #f5c6c2; color: #8e1b13; }

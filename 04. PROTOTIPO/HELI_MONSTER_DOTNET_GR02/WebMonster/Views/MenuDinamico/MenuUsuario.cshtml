@@ -1,0 +1,86 @@
+@using WebMonster.Models
+@{
+    Layout = null;
+
+    // Menú del usuario (accesos permitidos según sus perfiles activos).
+    List<SistemaMenu> sistemas = ViewBag.SistemasMenu as List<SistemaMenu>;
+    bool noDisponible = ViewBag.DatosNoDisponibles != null && (bool)ViewBag.DatosNoDisponibles;
+    bool sinPermiso = ViewBag.SinPermiso != null && (bool)ViewBag.SinPermiso;
+    string mensajeError = ViewBag.MensajeError as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Menú del usuario | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+
+    <header class="encabezado">
+        <div class="bienvenida">Menú dinámico</div>
+        <div class="titulo">Menú del usuario</div>
+        <div class="texto">Accesos permitidos a la cuenta con la que inició sesi&oacute;n</div>
+    </header>
+
+    @if (sinPermiso)
+    {
+        <div class="alerta-error" role="alert">
+            No tiene permiso para abrir esa opci&oacute;n. Su perfil no la tiene asignada
+            en el Men&uacute; Dinámico.
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(mensajeError))
+    {
+        <div class="alerta-error" role="alert">@mensajeError</div>
+    }
+    @if (noDisponible)
+    {
+        <div class="crud-card">
+            <p><a class="btn-secundario" href="@Url.Action("Menu", "MenuDinamico")">Reintentar</a></p>
+        </div>
+    }
+    else
+    {
+        <section class="crud-card">
+            <div class="accesos" style="margin: 0;">
+                @if (sistemas == null || sistemas.Count == 0)
+                {
+                    <p class="texto-modulo">No hay opciones de menú asignadas a su cuenta.</p>
+                }
+                @foreach (SistemaMenu sistema in sistemas)
+                {
+                    <div>
+                        <strong style="color: var(--chocolate);">@sistema.NombreSistema</strong>
+                    </div>
+                    foreach (OpcionMenu opcion in sistema.Opciones)
+                    {
+                        if (opcion.TieneEnlace())
+                        {
+                            <a class="acceso" href="@Url.Content("~" + opcion.Enlace)">
+                                <div class="nombre">@opcion.NombreOpcion</div>
+                                <div class="sistema">Opción @opcion.CodOpcion</div>
+                            </a>
+                        }
+                        else
+                        {
+                            <a class="acceso futuro"
+                               href="@Url.Action("EnDesarrollo", "MenuDinamico", new { modulo = opcion.NombreOpcion })">
+                                <div class="nombre">@opcion.NombreOpcion</div>
+                                <div class="sistema">En desarrollo &middot; opci&oacute;n @opcion.CodOpcion</div>
+                            </a>
+                        }
+                    }
+                }
+            </div>
+        </section>
+    }
+    <p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+
+    <script src="@Url.Content("~/Scripts/menu_barra.js")" defer></script>
+</body>
+</html>

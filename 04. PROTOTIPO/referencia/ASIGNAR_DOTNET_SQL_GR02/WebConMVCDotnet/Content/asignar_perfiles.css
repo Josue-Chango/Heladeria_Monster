@@ -1,0 +1,215 @@
+/* ============================================================
+   ASIGNACIÓN DE PERFILES (módulo de Seguridad)
+   Copia del asignar_perfiles.css del proyecto Java
+   (CRUD_conMVC_JAVA_GR02). Reutiliza la paleta y las tarjetas
+   de style_JCH.css y añade solo los estilos propios de la
+   lista de transferencia.
+   ============================================================ */
+
+.selector-perfil {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.selector-perfil label {
+    color: #4E0A0B;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.selector-perfil select {
+    padding: 10px 12px;
+    border: 1px solid #C39A6B;
+    border-radius: 10px;
+    background: #fffdfb;
+    color: #4E0A0B;
+    font-size: 15px;
+    min-width: 240px;
+}
+
+.selector-perfil select:focus {
+    outline: none;
+    border-color: #E8944A;
+    box-shadow: 0 0 0 3px rgba(232, 148, 74, 0.28);
+}
+
+/* Contenedor general: panel izquierdo, botones y panel derecho. */
+.transfer-contenedor {
+    display: flex;
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.transfer-panel {
+    flex: 1 1 0;
+    min-width: 0;
+    border: 1px solid rgba(232, 148, 74, 0.6);
+    border-radius: 12px;
+    background: #fffdfb;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.transfer-cabecera {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: #4E0A0B;
+    color: #F2EEE8;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.transfer-busqueda {
+    margin: 10px 12px;
+    padding: 8px 10px;
+    border: 1px solid #C39A6B;
+    border-radius: 9px;
+    background: #fff;
+    color: #4E0A0B;
+    font-size: 14px;
+}
+
+.transfer-busqueda:focus {
+    outline: none;
+    border-color: #E8944A;
+    box-shadow: 0 0 0 3px rgba(232, 148, 74, 0.28);
+}
+
+.transfer-cuerpo {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    min-height: 260px;
+    max-height: 380px;
+}
+
+.transfer-cuerpo table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.transfer-cuerpo thead th {
+    position: sticky;
+    top: 0;
+    background: rgba(250, 235, 221, 0.98);
+    color: #4E0A0B;
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 2px solid rgba(232, 148, 74, 0.4);
+    font-size: 12px;
+}
+
+.transfer-cuerpo tbody tr {
+    cursor: pointer;
+    border-bottom: 1px solid rgba(195, 154, 107, 0.25);
+}
+
+.transfer-cuerpo tbody tr:hover {
+    background: rgba(232, 148, 74, 0.12);
+}
+
+.transfer-cuerpo tbody tr.selected {
+    background: rgba(232, 148, 74, 0.32);
+    box-shadow: inset 3px 0 0 #E8944A;
+}
+
+.transfer-cuerpo td {
+    padding: 8px 10px;
+    color: #4E0A0B;
+    vertical-align: top;
+}
+
+.transfer-cuerpo small {
+    color: #7A3B2E;
+}
+
+.transfer-cuerpo .tabla-vacia {
+    text-align: center;
+    color: #7A3B2E;
+    cursor: default;
+    padding: 18px 10px;
+}
+
+.transfer-paginacion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-top: 1px solid rgba(195, 154, 107, 0.35);
+    font-size: 12px;
+    color: #7A3B2E;
+}
+
+.transfer-paginacion button {
+    padding: 5px 10px;
+    border: 1px solid #C39A6B;
+    border-radius: 8px;
+    background: #FAEBDD;
+    color: #4E0A0B;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.transfer-paginacion button:hover:not(:disabled) {
+    background: #E8944A;
+    color: #F2EEE8;
+}
+
+.transfer-paginacion button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.transfer-ayuda {
+    padding: 6px 10px;
+    border-top: 1px solid rgba(195, 154, 107, 0.2);
+    font-size: 11px;
+    color: #7A3B2E;
+}
+
+.transfer-acciones {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.transfer-acciones button {
+    padding: 9px 14px;
+    border: 1px solid #4E0A0B;
+    border-radius: 9px;
+    background: #E8944A;
+    color: #F2EEE8;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.transfer-acciones button:hover {
+    background: #4E0A0B;
+}
+
+/* Mensaje de estado AJAX (éxito o error temporal). */
+.oculto {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .transfer-contenedor {
+        flex-direction: column;
+    }
+
+    .transfer-acciones {
+        flex-direction: row;
+        justify-content: center;
+    }
+}

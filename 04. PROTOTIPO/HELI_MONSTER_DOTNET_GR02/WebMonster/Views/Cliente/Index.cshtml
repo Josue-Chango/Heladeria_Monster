@@ -1,0 +1,209 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Mantenimiento de clientes";
+    Cliente cliente = ViewBag.Cliente as Cliente;
+    WebMonster.Models.CuentaListada cuenta = ViewBag.Cuenta as WebMonster.Models.CuentaListada;
+    List<ClienteListado> clientes = ViewBag.Clientes as List<ClienteListado> ?? new List<ClienteListado>();
+    bool modoEdicion = ViewBag.ModoEdicion != null && (bool)ViewBag.ModoEdicion;
+}
+@section Estilos {
+    <link href="@Url.Content("~/Content/tabpage.css")" rel="stylesheet" type="text/css" />
+}
+
+<header class="encabezado">
+    <div class="bienvenida">Cat&aacute;logo &middot; Mantenimiento de clientes</div>
+    <div class="titulo">Mantenimiento de Clientes</div>
+    <div class="texto">CRUD con Tab Page: datos del cliente y cuenta de usuario</div>
+</header>
+
+@if (!string.IsNullOrEmpty(ViewBag.MensajeExito as string))
+{
+    <div class="alerta-exito" role="status">@ViewBag.MensajeExito</div>
+}
+@if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
+{
+    <div class="alerta-error" role="alert">@ViewBag.MensajeError</div>
+}
+
+<div class="tp-wrap">
+    <!-- ================= Menú de pestañas ================= -->
+    <ul class="tp-menu">
+        <li><button type="button" class="tp-pill tp-activa" data-panel="panelCliente">1. Datos del cliente</button></li>
+        <li><button type="button" class="tp-pill" data-panel="panelCuenta" disabled="@(!modoEdicion)">2. Cuenta de usuario</button></li>
+        <li><button type="button" class="tp-pill" data-panel="panelLista">3. Listado</button></li>
+    </ul>
+
+    <div class="tp-panels">
+        <!-- ================= Pestaña 1: Datos del cliente ================= -->
+        <div id="panelCliente" class="tp-panel tp-activa">
+            <div class="tp-card">
+                <h2>@(modoEdicion ? "Editar cliente " + cliente.Codigo : "Nuevo cliente")</h2>
+                <p class="texto-modulo">
+                    Datos de la tabla HECLI_CLIENTE. La cédula identifica a la persona
+                    (RN-015) y no puede repetirse (RN-028).
+                </p>
+                <form action="@Url.Action("Guardar")" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="codigoOriginal"
+                           value="@(modoEdicion ? cliente.Codigo.ToString() : "")" />
+                    <div class="form-grid">
+                        <div>
+                            <label for="txtNombre">Nombre</label>
+                            <input type="text" id="txtNombre" name="txtNombre" maxlength="60" required
+                                   value="@(cliente != null ? cliente.Nombre : "")" />
+                        </div>
+                        <div>
+                            <label for="txtApellido">Apellido</label>
+                            <input type="text" id="txtApellido" name="txtApellido" maxlength="60" required
+                                   value="@(cliente != null ? cliente.Apellido : "")" />
+                        </div>
+                        <div>
+                            <label for="txtCorreo">Correo electr&oacute;nico</label>
+                            <input type="email" id="txtCorreo" name="txtCorreo" maxlength="120" required
+                                   value="@(cliente != null ? cliente.Correo : "")" />
+                        </div>
+                        <div>
+                            <label for="txtCedula">C&eacute;dula</label>
+                            <input type="text" id="txtCedula" name="txtCedula" maxlength="10" required
+                                   inputmode="numeric" value="@(cliente != null ? cliente.Cedula : "")" />
+                        </div>
+                    </div>
+                    <div class="form-acciones">
+                        <button type="submit" class="btn-guardar">Guardar datos</button>
+                        <a class="btn-secundario" href="@Url.Action("Nuevo")">Limpiar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- ================= Pestaña 2: Cuenta de usuario ================= -->
+        <div id="panelCuenta" class="tp-panel">
+            <div class="tp-card">
+                <h2>Cuenta de usuario</h2>
+                @if (modoEdicion && cliente != null)
+                {
+                    if (cuenta != null)
+                    {
+                        <p class="texto-modulo">
+                            Cuenta <strong>@cuenta.Usuario</strong> del cliente @cliente.NombreCompleto.
+                            La contraseña se guarda como hash PBKDF2 con sal (RNF-SEG-011);
+                            déjela vacía para conservar la actual.
+                        </p>
+                        <form action="@Url.Action("ActualizarCuenta")" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="codigoCliente" value="@cliente.Codigo" />
+                            <input type="hidden" name="codCuenta" value="@cuenta.CodCuenta" />
+                            <div class="form-grid">
+                                <div>
+                                    <label for="txtUsuarioCuenta">Usuario de acceso</label>
+                                    <input type="text" id="txtUsuarioCuenta" name="txtUsuarioCuenta"
+                                           maxlength="120" required value="@cuenta.Usuario" />
+                                </div>
+                                <div>
+                                    <label for="txtPasswordCuenta">Contraseña nueva</label>
+                                    <input type="password" id="txtPasswordCuenta" name="txtPasswordCuenta"
+                                           maxlength="64" placeholder="Dejar vacío para conservar" />
+                                </div>
+                                <div>
+                                    <label>Estado</label>
+                                    <label style="display: flex; align-items: center; gap: 8px; margin: 6px 0 0;">
+                                        <input type="checkbox" name="chkCuentaActiva" value="1"
+                                               checked="@cuenta.Activo" style="width: auto;" />
+                                        Cuenta activa (permite iniciar sesi&oacute;n)
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-acciones">
+                                <button type="submit" class="btn-guardar">Actualizar cuenta</button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <p class="texto-modulo">
+                            El cliente no tiene cuenta de usuario. Cree una para que pueda
+                            iniciar sesión y registrar pedidos.
+                        </p>
+                        <form action="@Url.Action("CrearCuenta")" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="codigoCliente" value="@cliente.Codigo" />
+                            <div class="form-grid">
+                                <div>
+                                    <label for="txtUsuarioCuenta">Usuario de acceso</label>
+                                    <input type="text" id="txtUsuarioCuenta" name="txtUsuarioCuenta"
+                                           maxlength="120" required />
+                                </div>
+                                <div>
+                                    <label for="txtPasswordCuenta">Contraseña (8 a 64 caracteres)</label>
+                                    <input type="password" id="txtPasswordCuenta" name="txtPasswordCuenta"
+                                           maxlength="64" required />
+                                </div>
+                            </div>
+                            <div class="form-acciones">
+                                <button type="submit" class="btn-guardar">Crear cuenta</button>
+                            </div>
+                        </form>
+                    }
+                }
+                else
+                {
+                    <p class="texto-modulo">
+                        Primero <strong>guarde los datos del cliente</strong> en la
+                        pestaña 1; después podrá crear su cuenta de usuario aquí.
+                    </p>
+                }
+            </div>
+        </div>
+
+        <!-- ================= Pestaña 3: Listado ================= -->
+        <div id="panelLista" class="tp-panel">
+            <div class="tp-card" style="padding: 0; overflow-x: auto;">
+                <table class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th style="width: 70px;">C&oacute;digo</th>
+                            <th>Cliente</th>
+                            <th>C&eacute;dula</th>
+                            <th>Correo</th>
+                            <th style="width: 80px;">Pedidos</th>
+                            <th style="width: 150px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (clientes.Count == 0)
+                        {
+                            <tr><td colspan="6" class="tabla-vacia">No hay clientes registrados.</td></tr>
+                        }
+                        @foreach (ClienteListado fila in clientes)
+                        {
+                            <tr>
+                                <td><strong>@fila.Codigo</strong></td>
+                                <td>@fila.NombreCompleto</td>
+                                <td>@fila.Cedula</td>
+                                <td>@fila.Correo</td>
+                                <td>@fila.Pedidos</td>
+                                <td>
+                                    <div class="acciones-fila">
+                                        <a class="editar" href="@Url.Action("Editar", new { codigo = fila.Codigo })">Editar</a>
+                                        <form action="@Url.Action("Eliminar")" method="post"
+                                              onsubmit="return confirm('¿Eliminar el cliente @fila.NombreCompleto?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="codigo" value="@fila.Codigo" />
+                                            <button type="submit" class="eliminar">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+
+@section Scripts {
+    <script src="@Url.Content("~/Scripts/tabpage.js")"></script>
+}

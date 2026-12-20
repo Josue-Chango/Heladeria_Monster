@@ -1,0 +1,260 @@
+@using WebMonster.Models
+@{
+    ViewBag.Title = "Asignación de perfiles";
+    List<Perfil> perfiles = ViewBag.Perfiles as List<Perfil>;
+    bool noDisponible = ViewBag.DatosNoDisponibles != null && (bool)ViewBag.DatosNoDisponibles;
+    bool sinPerfiles = perfiles == null || perfiles.Count == 0;
+    string mensajeError = ViewBag.MensajeError as string;
+}
+@section Estilos {
+    <link href="@Url.Content("~/Content/pedidos.css")" rel="stylesheet" type="text/css" />
+}
+
+<header class="encabezado">
+    <div class="bienvenida">Subsistema de Seguridad</div>
+    <div class="titulo">Asignación de Perfiles</div>
+    <div class="texto">Cuentas y perfiles &middot; Heladería Master Monster</div>
+</header>
+
+@if (!string.IsNullOrEmpty(mensajeError))
+{
+    <div class="alerta-error" role="alert">@mensajeError</div>
+}
+@if (noDisponible)
+{
+    <div class="crud-card">
+        <p><a class="btn-secundario" href="@Url.Action("Index", "AsignarPerfil")">Reintentar</a></p>
+    </div>
+}
+@if (!noDisponible)
+{
+    <div id="mensajeEstado" class="oculto" role="status"></div>
+
+    <div class="crud-card">
+        <h2>Asignar cuentas al perfil</h2>
+        <p class="texto-modulo">
+            Las listas se mueven entre sí y se guardan con «Guardar cambios»
+            (asignación con fecha y retiro lógico en XEUXP_USUPE). Cada cuenta
+            tiene un único perfil activo.
+        </p>
+        <div class="selector-perfil">
+            <label for="cmbPerfil">Perfil</label>
+            <select id="cmbPerfil" disabled="@sinPerfiles">
+                <option value="">Seleccione un perfil...</option>
+                @if (perfiles != null)
+                {
+                    foreach (Perfil perfil in perfiles)
+                    {
+                        <option value="@perfil.CodPerfil">@perfil.CodPerfil &middot; @perfil.DescPerfil</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-acciones">
+            <a class="btn-secundario" href="@Url.Action("Menu", "MenuDinamico")">Ver menú del usuario</a>
+            <button type="button" id="btnGuardar" class="btn-guardar" disabled="@sinPerfiles">Guardar cambios</button>
+        </div>
+    </div>
+}
+@if (!noDisponible && sinPerfiles)
+{
+    <div class="crud-card">
+        <p class="texto-modulo">No hay perfiles registrados. Ejecute los scripts de la carpeta <code>database</code>.</p>
+    </div>
+}
+@if (!noDisponible && !sinPerfiles)
+{
+    <div class="tp-wrap">
+        <div class="tp-panels" style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 100%;">
+            <!-- Asignados al perfil -->
+            <div class="crud-card" style="margin: 0;">
+                <h2>Asignadas</h2>
+                <input type="text" id="searchAsig" maxlength="50" placeholder="Buscar..." style="max-width: none;" />
+                <div id="listaAsignados" class="lista-asignacion"></div>
+                <div class="paginacion" id="pagAsig"></div>
+            </div>
+            <!-- No asignados al perfil -->
+            <div class="crud-card" style="margin: 0;">
+                <h2>No asignadas</h2>
+                <input type="text" id="searchNoAsig" maxlength="50" placeholder="Buscar..." style="max-width: none;" />
+                <div id="listaNoAsignados" class="lista-asignacion"></div>
+                <div class="paginacion" id="pagNoAsig"></div>
+            </div>
+        </div>
+    </div>
+    <style>
+        .lista-asignacion { margin-top: 10px; }
+        .fila-asignacion {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; padding: 8px 4px; border-bottom: 1px dashed #f0e8dc; font-size: 13.5px;
+        }
+        .fila-asignacion:last-child { border-bottom: none; }
+        .fila-asignacion .datos-cuenta small { display: block; color: #a1887f; }
+        .btn-mover { padding: 5px 12px; border-radius: 7px; border: none; cursor: pointer; font-size: 12.5px; }
+        .btn-agregar { background: #e8f5e9; color: #1b5e20; }
+        .btn-retirar { background: #fdecea; color: #c62828; }
+        .paginacion { margin-top: 10px; display: flex; gap: 8px; align-items: center; font-size: 13px; }
+        .paginacion button { padding: 4px 10px; border-radius: 6px; border: 1px solid #eadfce; background: #fff; cursor: pointer; }
+    </style>
+}
+<p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+
+@Html.AntiForgeryToken()
+
+@section Scripts {
+@if (!noDisponible && !sinPerfiles)
+{
+    <script>
+        /*
+         * Asignación de Perfiles por AJAX: carga las dos listas (asignadas y
+         * no asignadas) del perfil elegido con búsqueda y paginación, permite
+         * mover cuentas entre listas y guarda los cambios.
+         */
+        (function () {
+            "use strict";
+
+            var comboPerfil = document.getElementById("cmbPerfil");
+            var botonGuardar = document.getElementById("btnGuardar");
+            var mensaje = document.getElementById("mensajeEstado");
+            var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            var estado = {
+                asignados: [],
+                noAsignados: [],
+                agregar: [],
+                retirar: [],
+                paginaAsig: 1,
+                paginasAsig: 1,
+                paginaNoAsig: 1,
+                paginasNoAsig: 1
+            };
+
+            function mostrarEstado(texto, tipo) {
+                mensaje.textContent = texto;
+                mensaje.className = tipo === "error" ? "alerta-error" : "alerta-exito";
+            }
+
+            function escapar(texto) {
+                var div = document.createElement("div");
+                div.appendChild(document.createTextNode(texto == null ? "" : String(texto)));
+                return div.innerHTML;
+            }
+
+            function fila(cuenta, asignado) {
+                var div = document.createElement("div");
+                div.className = "fila-asignacion";
+                div.innerHTML =
+                    "<div class=\"datos-cuenta\"><strong>" + escapar(cuenta.nombreCompleto) +
+                    "</strong><small>" + escapar(cuenta.claveUsuario) + " &middot; "
+                    + escapar(cuenta.estado) + " &middot; " + escapar(cuenta.perfilActual) +
+                    "</small></div>";
+                var boton = document.createElement("button");
+                boton.type = "button";
+                boton.className = "btn-mover " + (asignado ? "btn-retirar" : "btn-agregar");
+                boton.textContent = asignado ? "Retirar ←" : "→ Asignar";
+                boton.addEventListener("click", function () {
+                    mover(cuenta.claveUsuario, asignado);
+                });
+                div.appendChild(boton);
+                return div;
+            }
+
+            function mover(clave, asignado) {
+                if (asignado) {
+                    estado.retirar.push(clave);
+                    estado.agregar = estado.agregar.filter(function (u) { return u !== clave; });
+                } else {
+                    estado.agregar.push(clave);
+                    estado.retirar = estado.retirar.filter(function (u) { return u !== clave; });
+                }
+                cargar();
+            }
+
+            function dibujar() {
+                var listaAsig = document.getElementById("listaAsignados");
+                var listaNoAsig = document.getElementById("listaNoAsignados");
+                listaAsig.innerHTML = "";
+                listaNoAsig.innerHTML = "";
+                estado.asignados.forEach(function (cuenta) { listaAsig.appendChild(fila(cuenta, true)); });
+                estado.noAsignados.forEach(function (cuenta) { listaNoAsig.appendChild(fila(cuenta, false)); });
+                document.getElementById("pagAsig").innerHTML =
+                    "Página " + estado.paginaAsig + " de " + estado.paginasAsig +
+                    " &nbsp; <button type=\"button\" data-dir=\"-1\" data-lista=\"A\">←</button>" +
+                    "<button type=\"button\" data-dir=\"1\" data-lista=\"A\">→</button>";
+                document.getElementById("pagNoAsig").innerHTML =
+                    "Página " + estado.paginaNoAsig + " de " + estado.paginasNoAsig +
+                    " &nbsp; <button type=\"button\" data-dir=\"-1\" data-lista=\"N\">←</button>" +
+                    "<button type=\"button\" data-dir=\"1\" data-lista=\"N\">→</button>";
+                document.querySelectorAll(".paginacion button").forEach(function (b) {
+                    b.addEventListener("click", function () {
+                        if (b.dataset.lista === "A") {
+                            estado.paginaAsig = Math.min(Math.max(1, estado.paginaAsig + Number(b.dataset.dir)), estado.paginasAsig);
+                        } else {
+                            estado.paginaNoAsig = Math.min(Math.max(1, estado.paginaNoAsig + Number(b.dataset.dir)), estado.paginasNoAsig);
+                        }
+                        cargar();
+                    });
+                });
+            }
+
+            function cargar() {
+                if (!comboPerfil.value) return;
+                var url = "@Url.Action("ObtenerListas", "AsignarPerfil")"
+                    + "?idPerfil=" + encodeURIComponent(comboPerfil.value)
+                    + "&pageAsig=" + estado.paginaAsig
+                    + "&searchAsig=" + encodeURIComponent(document.getElementById("searchAsig").value)
+                    + "&pageNoAsig=" + estado.paginaNoAsig
+                    + "&searchNoAsig=" + encodeURIComponent(document.getElementById("searchNoAsig").value);
+                fetch(url, { credentials: "same-origin" })
+                    .then(function (r) { if (!r.ok) throw new Error("sin datos"); return r.json(); })
+                    .then(function (datos) {
+                        estado.asignados = datos.asignados;
+                        estado.noAsignados = datos.noAsignados;
+                        estado.paginasAsig = datos.totalPagesAsig;
+                        estado.paginasNoAsig = datos.totalPagesNoAsig;
+                        dibujar();
+                    })
+                    .catch(function () { mostrarEstado("No se pudieron cargar las cuentas.", "error"); });
+            }
+
+            comboPerfil.addEventListener("change", function () {
+                estado.agregar = []; estado.retirar = [];
+                estado.paginaAsig = 1; estado.paginaNoAsig = 1;
+                cargar();
+            });
+            document.getElementById("searchAsig").addEventListener("input", function () { estado.paginaAsig = 1; cargar(); });
+            document.getElementById("searchNoAsig").addEventListener("input", function () { estado.paginaNoAsig = 1; cargar(); });
+
+            botonGuardar.addEventListener("click", function () {
+                if (!comboPerfil.value) { mostrarEstado("Seleccione un perfil.", "error"); return; }
+                var cuerpo = new URLSearchParams();
+                cuerpo.append("idPerfil", comboPerfil.value);
+                cuerpo.append("add", estado.agregar.join(","));
+                cuerpo.append("remove", estado.retirar.join(","));
+                cuerpo.append("__RequestVerificationToken", token);
+                botonGuardar.disabled = true;
+                fetch("@Url.Action("Guardar", "AsignarPerfil")", {
+                    method: "POST", credentials: "same-origin",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: cuerpo.toString()
+                })
+                    .then(function (r) { return r.json(); })
+                    .then(function (datos) {
+                        botonGuardar.disabled = false;
+                        mostrarEstado(datos.message || (datos.success
+                            ? "Asignaciones guardadas."
+                            : "No se pudieron guardar las asignaciones."),
+                            datos.success ? "exito" : "error");
+                        if (datos.success) { estado.agregar = []; estado.retirar = []; cargar(); }
+                    })
+                    .catch(function () {
+                        botonGuardar.disabled = false;
+                        mostrarEstado("No se pudieron guardar los cambios.", "error");
+                    });
+            });
+
+            if (comboPerfil.value) { cargar(); }
+        })();
+    </script>
+}
+}

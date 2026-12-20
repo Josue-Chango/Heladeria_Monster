@@ -1,0 +1,103 @@
+@using WebConMVCDotnet.Models
+@{
+    Layout = null;
+
+    // Agregar Opciones a Perfil (proceso del Menú Dinámico, port del
+    // menu_dinamico.jsp del aplicativo Java, que a su vez portó la pestaña
+    // «Permisos de Menú» del módulo .NET original): se elige un perfil, se
+    // marcan con interruptores las opciones por sistema (acordeones) y se
+    // guardan los permisos.
+
+    bool noDisponible = ViewBag.DatosNoDisponibles != null && (bool)ViewBag.DatosNoDisponibles;
+    List<Perfil> perfiles = ViewBag.Perfiles as List<Perfil>;
+    bool sinPerfiles = perfiles == null || perfiles.Count == 0;
+    string mensajeError = ViewBag.MensajeError as string;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agregar Opciones a Perfil | SIGH</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+    <link href="@Url.Content("~/Content/menu_dinamico.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    @Html.Partial("_MenuDinamico")
+
+    <header class="encabezado">
+        <div class="bienvenida">SUBSISTEMA DE SEGURIDAD</div>
+        <div class="titulo">Agregar Opciones a Perfil</div>
+        <div class="texto">Perfiles y opciones del men&uacute; &middot; SIGH</div>
+    </header>
+
+    <main class="crud-page">
+        @if (!string.IsNullOrEmpty(mensajeError))
+        {
+            <div class="alerta-error" role="alert">@mensajeError</div>
+        }
+        @if (noDisponible)
+        {
+            <p><a class="btn-secundario" href="@Url.Action("Index", "MenuDinamico")">Reintentar</a></p>
+        }
+        @if (!noDisponible)
+        {
+            <div id="mensajeEstado" class="oculto" role="status"></div>
+
+            <section class="crud-card" aria-labelledby="tituloSelector">
+                <h2 id="tituloSelector">Agregar opciones al perfil</h2>
+                <p class="texto-modulo">
+                    Seleccione un perfil y marque las opciones que podr&aacute; ver en el
+                    men&uacute;. Lo marcado se asigna con fecha (XEOXP_FECASI) y lo
+                    desmarcado se retira l&oacute;gicamente (XEOXP_FECRET), igual que
+                    en el m&oacute;dulo Java.
+                </p>
+                <div class="selector-perfil">
+                    <label for="cmbPerfil">Perfil</label>
+                    <select id="cmbPerfil" disabled="@sinPerfiles">
+                        <option value="">Seleccione un perfil...</option>
+                        @if (perfiles != null)
+                        {
+                            foreach (Perfil perfil in perfiles)
+                            {
+                                <option value="@perfil.CodPerfil">@perfil.DescPerfil</option>
+                            }
+                        }
+                    </select>
+                    <span id="lblPerfilInfo" class="ayuda-campo"></span>
+                </div>
+                <div class="form-acciones">
+                    <a class="btn-secundario" href="@Url.Action("Menu", "MenuDinamico")">Ver men&uacute; del usuario</a>
+                    <button type="button" id="btnGuardar" class="btn-guardar" disabled="@sinPerfiles">Guardar opciones</button>
+                </div>
+            </section>
+        }
+        @if (!noDisponible && sinPerfiles)
+        {
+            <section class="crud-card">
+                <p>No hay perfiles registrados. Ejecute el script <code>02_seguridad_datos_prueba_sqlserver.sql</code> y luego <code>08_menu_dinamico_datos_sqlserver.sql</code>.</p>
+            </section>
+        }
+        @if (!noDisponible && !sinPerfiles)
+        {
+            <section class="crud-card" aria-label="Árbol de opciones">
+                <div id="arbolOpciones" class="arbol-opciones"
+                     data-url-arbol="@Url.Action("ObtenerArbol", "MenuDinamico")"
+                     data-url-guardar="@Url.Action("GuardarPermisos", "MenuDinamico")">
+                    <p class="texto-modulo">Seleccione un perfil para cargar sus opciones.</p>
+                </div>
+            </section>
+        }
+        <p class="volver-inicio"><a href="@Url.Action("Index", "Bienvenida")">&larr; Volver al inicio</a></p>
+    </main>
+
+    @Html.AntiForgeryToken()
+
+    @if (!noDisponible && !sinPerfiles)
+    {
+        <script src="@Url.Content("~/Scripts/menu_dinamico.js")"></script>
+    }
+    <script src="@Url.Content("~/Scripts/menu_barra.js")"></script>
+</body>
+</html>

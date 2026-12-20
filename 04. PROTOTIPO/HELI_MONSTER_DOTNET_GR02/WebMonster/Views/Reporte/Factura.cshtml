@@ -1,0 +1,156 @@
+@model System.Data.DataSet
+@{
+    Layout = null;
+
+    // Factura del pedido con foto del cliente, datos generales, elección del
+    // menú, extras y totales. Equivalente a la plantilla de factura del
+    // proyecto de referencia: página de impresión (Ctrl+P → Guardar PDF).
+    System.Data.DataTable tabla = Model.Tables["Factura"];
+    System.Data.DataTable extras = Model.Tables["Extras"];
+    string usuario = ViewBag.Usuario as string ?? "";
+    string fecha = ViewBag.Fecha as string ?? "";
+
+    System.Data.DataRow pedido = tabla.Rows[0];
+
+    // Solo recursos locales del aplicativo: rutas relativas seguras.
+    string rutaFoto = Convert.ToString(pedido["HEFOT_RUTA"]) ?? "";
+    bool fotoValida = System.Text.RegularExpressions.Regex.IsMatch(
+        rutaFoto, @"^(fotos_clientes/)?[A-Za-z0-9][A-Za-z0-9_.\-]{0,99}$");
+
+    long codigoPedido = Convert.ToInt64(pedido["HEPED_CODIGO"]);
+    string numero = "HEP-" + codigoPedido.ToString("D8");
+    int cantidadExtras = extras.Rows.Count;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Factura @numero | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/reportes.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <div class="rp-acciones">
+        <button type="button" class="btn-guardar" onclick="window.print();">Imprimir / Guardar PDF</button>
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+    </div>
+
+    <div class="rp-pagina">
+        <header class="rp-cabecera">
+            <h1>Heladería Master Monster</h1>
+            <p class="rp-eslogan">Factura del pedido &middot; Sistema Integral de Heladería (SIHM) GR02</p>
+            <div class="rp-meta">
+                <span>Emitida por: @usuario</span>
+                <span>Fecha: @fecha</span>
+                <span>Pedido: @numero</span>
+            </div>
+        </header>
+
+        <h3 class="rp-seccion">DATOS DEL CLIENTE</h3>
+        <div class="rp-ficha">
+            @if (fotoValida)
+            {
+                <img class="rp-ficha-foto" src="@Url.Content("~/resources/" + rutaFoto)" alt="Foto del cliente" />
+            }
+            else
+            {
+                <div class="rp-ficha-foto rp-marcador" aria-hidden="true">S/F</div>
+            }
+            <dl class="rp-ficha-datos">
+                <dt>C&oacute;digo del cliente:</dt>
+                <dd>@pedido["HECLI_CODIGO"]</dd>
+                <dt>Nombres:</dt>
+                <dd>@pedido["HECLI_NOMBRE"]</dd>
+                <dt>Apellidos:</dt>
+                <dd>@pedido["HECLI_APELLI"]</dd>
+                <dt>Correo electr&oacute;nico:</dt>
+                <dd>@pedido["HECLI_CORREO"]</dd>
+                <dt>C&eacute;dula:</dt>
+                <dd>@pedido["HECLI_CEDULA"]</dd>
+                <dt>Fecha de confirmaci&oacute;n:</dt>
+                <dd>@Convert.ToDateTime(pedido["HEPED_FECCON"]).ToString("dd/MM/yyyy HH:mm")</dd>
+            </dl>
+        </div>
+
+        <h3 class="rp-seccion">ELECCI&Oacute;N DEL MEN&Uacute;</h3>
+        <table class="rp-tabla">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">Concepto</th>
+                    <th style="width: 22%;">C&oacute;digo</th>
+                    <th style="width: 18%;">Imagen</th>
+                    <th>Opci&oacute;n</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Sabor de helado</td>
+                    <td>@pedido["HEHEL_CODREF"]</td>
+                    <td><img class="rp-mini" src="@Url.Content("~/resources/" + Convert.ToString(pedido["HEHEL_IMAGEN"]))" alt="@pedido["HEHEL_NOMBRE"]" /></td>
+                    <td>@pedido["HEHEL_NOMBRE"]</td>
+                </tr>
+                <tr>
+                    <td>Sabor de cono</td>
+                    <td>@pedido["HECON_CODREF"]</td>
+                    <td><img class="rp-mini" src="@Url.Content("~/resources/" + Convert.ToString(pedido["HECON_IMAGEN"]))" alt="@pedido["HECON_NOMBRE"]" /></td>
+                    <td>@pedido["HECON_NOMBRE"]</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="rp-seccion">EXTRAS DEL PEDIDO</h3>
+        <table class="rp-tabla">
+            <thead>
+                <tr>
+                    <th style="width: 22%;">C&oacute;digo</th>
+                    <th style="width: 18%;">Imagen</th>
+                    <th>Extra</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (System.Data.DataRow fila in extras.Rows)
+                {
+                    <tr>
+                        <td>@fila["HEEXT_CODREF"]</td>
+                        <td><img class="rp-mini" src="@Url.Content("~/resources/" + Convert.ToString(fila["HEEXT_IMAGEN"]))" alt="@fila["HEEXT_NOMBRE"]" /></td>
+                        <td>@fila["HEEXT_NOMBRE"]</td>
+                    </tr>
+                }
+                @if (extras.Rows.Count == 0)
+                {
+                    <tr><td colspan="3" class="tabla-vacia">El pedido no incluye extras.</td></tr>
+                }
+            </tbody>
+        </table>
+
+        @if (pedido["HEPED_OBSERV"] != DBNull.Value && Convert.ToString(pedido["HEPED_OBSERV"]).Length > 0)
+        {
+            <h3 class="rp-seccion">OBSERVACIONES</h3>
+            <p style="font-size: 13.5px; margin: 4px 0 0;">@pedido["HEPED_OBSERV"]</p>
+        }
+
+        <div class="rp-totales">
+            <table>
+                <tr><td>Items del pedido (helado + cono)</td><td style="text-align: right;">2</td></tr>
+                <tr><td>Extras seleccionados</td><td style="text-align: right;">@cantidadExtras</td></tr>
+                <tr class="rp-total"><td>Pedido N.º</td><td style="text-align: right;">@numero</td></tr>
+            </table>
+        </div>
+
+        <div class="rp-firmas">
+            <div class="rp-firma">
+                <div class="rp-linea"></div>
+                Firma del cliente
+            </div>
+            <div class="rp-firma">
+                <div class="rp-linea"></div>
+                Atenci&oacute;n al cliente &middot; Heladería Master Monster
+            </div>
+        </div>
+
+        <footer class="rp-pie">
+            <span>Heladería Master Monster &middot; SIHM GR02</span>
+            <span>Factura generada desde SQL Server (HEPED_PEDIDO + HECLI_CLIENTE + HEEXT_EXTRA)</span>
+        </footer>
+    </div>
+</body>
+</html>
