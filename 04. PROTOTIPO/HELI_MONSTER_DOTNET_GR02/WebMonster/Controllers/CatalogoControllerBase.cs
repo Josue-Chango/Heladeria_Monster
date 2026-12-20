@@ -49,6 +49,7 @@ namespace WebMonster.Controllers
             ViewBag.ModoEdicion = false;
             ViewBag.Opcion = new OpcionCatalogo { Activo = true };
             ViewBag.Opciones = Repositorio().Listar();
+            ViewBag.Imagenes = ImagenesDisponibles();
             return View("Index");
         }
 
@@ -82,6 +83,7 @@ namespace WebMonster.Controllers
             ViewBag.ModoEdicion = true;
             ViewBag.Opcion = opcion;
             ViewBag.Opciones = Repositorio().Listar();
+            ViewBag.Imagenes = ImagenesDisponibles();
             return View("Index");
         }
 

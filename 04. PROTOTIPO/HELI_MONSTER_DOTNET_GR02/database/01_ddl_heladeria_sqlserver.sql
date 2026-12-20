@@ -1,4 +1,4 @@
-/*==============================================================*/
+﻿/*==============================================================*/
 /* SIHM - Heladería Master Monster (GR02)                       */
 /* 01_ddl_heladeria_sqlserver.sql                               */
 /*                                                              */
@@ -27,9 +27,9 @@ IF OBJECT_ID('dbo.HEPED_PEDIDO', 'U') IS NOT NULL DROP TABLE dbo.HEPED_PEDIDO;
 IF OBJECT_ID('dbo.HEEXT_EXTRA', 'U') IS NOT NULL DROP TABLE dbo.HEEXT_EXTRA;
 IF OBJECT_ID('dbo.HECON_CONO', 'U') IS NOT NULL DROP TABLE dbo.HECON_CONO;
 IF OBJECT_ID('dbo.HEHEL_HELADO', 'U') IS NOT NULL DROP TABLE dbo.HEHEL_HELADO;
+IF OBJECT_ID('dbo.XEUXP_USUPE', 'U') IS NOT NULL DROP TABLE dbo.XEUXP_USUPE;
 IF OBJECT_ID('dbo.HECUE_CUENTA', 'U') IS NOT NULL DROP TABLE dbo.HECUE_CUENTA;
 IF OBJECT_ID('dbo.HECLI_CLIENTE', 'U') IS NOT NULL DROP TABLE dbo.HECLI_CLIENTE;
-IF OBJECT_ID('dbo.XEUXP_USUPE', 'U') IS NOT NULL DROP TABLE dbo.XEUXP_USUPE;
 IF OBJECT_ID('dbo.XEOXP_OPCPE', 'U') IS NOT NULL DROP TABLE dbo.XEOXP_OPCPE;
 IF OBJECT_ID('dbo.XEOPC_OPCIO', 'U') IS NOT NULL DROP TABLE dbo.XEOPC_OPCIO;
 IF OBJECT_ID('dbo.XEPER_PERFI', 'U') IS NOT NULL DROP TABLE dbo.XEPER_PERFI;

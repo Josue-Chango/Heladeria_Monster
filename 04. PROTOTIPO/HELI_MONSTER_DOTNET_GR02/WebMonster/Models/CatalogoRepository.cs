@@ -136,7 +136,8 @@ namespace WebMonster.Models
         {
             List<OpcionCatalogo> lista = new List<OpcionCatalogo>();
             using (SqlConnection conexion = ConexionBD.Obtener())
-            using (SqlCommand comando = new SqlCommand(SqlSeleccion + " WHERE ACTIVO = 1 ORDER BY CODIGO", conexion))
+            using (SqlCommand comando = new SqlCommand(
+                SqlSeleccion + " WHERE " + columnaActivo + " = 1 ORDER BY CODIGO", conexion))
             using (SqlDataReader lector = comando.ExecuteReader())
             {
                 while (lector.Read())
@@ -151,7 +152,8 @@ namespace WebMonster.Models
         public OpcionCatalogo BuscarActivo(int codigo)
         {
             using (SqlConnection conexion = ConexionBD.Obtener())
-            using (SqlCommand comando = new SqlCommand(SqlSeleccion + " WHERE ACTIVO = 1 AND CODIGO = @codigo", conexion))
+            using (SqlCommand comando = new SqlCommand(
+                SqlSeleccion + " WHERE " + columnaActivo + " = 1 AND CODIGO = @codigo ORDER BY CODIGO", conexion))
             {
                 comando.Parameters.Add("@codigo", SqlDbType.Int).Value = codigo;
                 using (SqlDataReader lector = comando.ExecuteReader())

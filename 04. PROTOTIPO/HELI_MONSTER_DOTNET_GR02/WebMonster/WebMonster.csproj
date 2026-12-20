@@ -191,6 +191,17 @@
     <Content Include="resources\catalogo\extra_pasas.svg" />
     <Content Include="resources\catalogo\extra_grageas.svg" />
     <Content Include="resources\catalogo\extra_galletas.svg" />
+    <Content Include="resources\catalogo\helado_chicle.jpg" />
+    <Content Include="resources\catalogo\helado_menta.jpg" />
+    <Content Include="resources\catalogo\helado_vainilla.jpg" />
+    <Content Include="resources\catalogo\helado_almendras.jpg" />
+    <Content Include="resources\catalogo\cono_vainilla.jpg" />
+    <Content Include="resources\catalogo\cono_chocolate.jpg" />
+    <Content Include="resources\catalogo\cono_mixto.jpg" />
+    <Content Include="resources\catalogo\extra_queso.jpg" />
+    <Content Include="resources\catalogo\extra_pasas.jpg" />
+    <Content Include="resources\catalogo\extra_grageas.jpg" />
+    <Content Include="resources\catalogo\extra_galletas.jpg" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

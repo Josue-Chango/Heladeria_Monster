@@ -86,7 +86,10 @@ proyecto de referencia (equivalente a las plantillas Jasper del proyecto Java).
 
 - El prefijo de las tablas sigue el modelo físico del MER: `HE*` (heladería) y las
   tablas de Seguridad `XE*` del menú dinámico (`XESIS`, `XEOPC`, `XEOXP`, `XEPER`, `XEUXP`).
-- Las imágenes del catálogo son SVG ligeros (`resources\catalogo\*.svg`) generadas para
-  el proyecto; pueden sustituirse por fotografías reales con el mismo nombre de archivo.
+- Las imágenes del catálogo provienen del apartado de recursos del prototipo
+  sin MVC (`referencia\HELADERIA_CHANGO_JOSUE_SINMVC_DOTNET\resource`) y siguen
+  la nomenclatura del ERS 8.2.4 (`resources\catalogo\helado_chicle.jpg`,
+  `cono_vainilla.jpg`, `extra_galletas.jpg`, ...). También hay ilustraciones SVG
+  (`*.svg`) como alternativa; ambas aparecen en el combobox del CRUD.
 - Las fotografías de perfil se almacenan en `resources\fotos_clientes\` con nombre
   seguro generado por el servidor y referencia en `HEFOT_FOTOGRAFIA` (RN-022/032).
