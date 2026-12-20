@@ -1,4 +1,7 @@
-﻿/* ============================================================
+﻿SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+/* ============================================================
    02_datos_catalogo_sqlserver.sql — Catálogo inicial del menú
    ------------------------------------------------------------
    Registra las opciones del enunciado (RN, tabla del catálogo

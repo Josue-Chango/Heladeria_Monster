@@ -333,7 +333,7 @@ namespace WebMonster.Controllers
             return View("Index");
         }
 
-        private static string Validar(string nombre, string apellido, string correo, string cedula)
+        private static string Validar(string nombre, string apellido, string correo, string documento)
         {
             if (nombre.Length < 2 || nombre.Length > 60) { return "El nombre es obligatorio (2 a 60 caracteres)."; }
             if (apellido.Length < 2 || apellido.Length > 60) { return "El apellido es obligatorio (2 a 60 caracteres)."; }
@@ -343,10 +343,19 @@ namespace WebMonster.Controllers
             {
                 return "Ingrese un correo electrónico válido.";
             }
-            if (!System.Text.RegularExpressions.Regex.IsMatch(cedula, @"^[0-9]{10}$")
-                || cedula == "0000000000")
+            if (documento.Length > 0)
             {
-                return "La cédula debe tener 10 dígitos numéricos.";
+                if (System.Text.RegularExpressions.Regex.IsMatch(documento, "^[0-9]+$"))
+                {
+                    if (documento.Length != 10 || documento == "0000000000")
+                    {
+                        return "La cédula debe tener 10 dígitos numéricos.";
+                    }
+                }
+                else if (!System.Text.RegularExpressions.Regex.IsMatch(documento, "^[A-Za-z0-9]{5,20}$"))
+                {
+                    return "El documento debe ser una cédula de 10 dígitos o un pasaporte válido.";
+                }
             }
             return null;
         }

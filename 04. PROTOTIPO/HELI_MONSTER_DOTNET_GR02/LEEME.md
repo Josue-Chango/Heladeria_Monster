@@ -54,14 +54,19 @@ HELI_MONSTER_DOTNET_GR02\
 | 004 | Catálogo  | CRUD de helados                        | `/Helado`           |
 | 005 | Catálogo  | CRUD de conos                          | `/Cono`             |
 | 006 | Catálogo  | CRUD de extras                         | `/Extra`            |
-| 007 | Catálogo  | CRUD de clientes (**tab page**: datos + cuenta de usuario) | `/Cliente` |
-| 008 | Seguridad | **Asignar perfiles** (listas AJAX)     | `/AsignarPerfil`    |
-| 009 | Seguridad | **Menú dinámico** (opciones a perfil)  | `/MenuDinamico`     |
+| 007 | Catálogo  | Mantenimiento de cuentas (**tab page**: datos + cuenta de usuario; documento opcional: cédula o pasaporte) | `/Cliente` |
+| 008 | Seguridad | **Asignar perfiles** (dos tablas con botones Asignar/Retirar) | `/AsignarPerfil`    |
+| 009 | Seguridad | **Opciones de perfil** (acordeones con interruptores)  | `/MenuDinamico`     |
 | 014 | Seguridad | CRUD de perfiles                       | `/Perfil`           |
-| 010 | Reportes  | **Factura del pedido** (tipo factura)  | `/Reporte/Factura?codigo=N` |
-| 011 | Reportes  | Reporte de pedidos                     | `/Reporte/Pedidos`  |
+| 010 | Reportes  | **Facturación del pedido** (accesible a todos los perfiles; los clientes ven sus pedidos) | `/Reporte` |
+| 011 | Reportes  | Reporte de pedidos (con filtros: día, documento, helado, cono, cliente) | `/Reporte/Pedidos`  |
 | 012 | Reportes  | Reporte de catálogo                    | `/Reporte/Catalogo` |
 | 013 | Ayuda     | Ayuda en línea (módulo en desarrollo)  | —                   |
+
+**Registro propio**: el login incluye «Regístrese aquí»: crea el cliente, su
+cuenta y el perfil de usuario por defecto en una sola transacción. El usuario
+se genera con las dos primeras letras del nombre + apellido
+(`jucalero`; si existe se incrementa: `jucalero2`, `jucalero3`...).
 
 Los reportes se imprimen a PDF con `Ctrl+P → "Guardar como PDF"`, igual que en el
 proyecto de referencia (equivalente a las plantillas Jasper del proyecto Java).

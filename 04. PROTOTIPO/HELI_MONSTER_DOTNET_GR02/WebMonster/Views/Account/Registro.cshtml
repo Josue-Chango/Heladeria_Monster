@@ -1,0 +1,72 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crear cuenta | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-labelledby="tituloRegistro">
+            <div class="login-brand">
+                <img src="@Url.Content("~/resources/monster_logo.svg")" alt="" />
+                <span>Master Monster</span>
+            </div>
+            <h1 id="tituloRegistro">Crear cuenta</h1>
+            <p class="login-subtitle">
+                Reg&iacute;strese para confirmar sus pedidos. Su usuario de acceso
+                se genera autom&aacute;ticamente con su nombre y apellido.
+            </p>
+
+            @if (!string.IsNullOrEmpty(ViewBag.Error as string))
+            {
+                <div class="alerta-error" role="alert">@ViewBag.Error</div>
+            }
+            @if (!string.IsNullOrEmpty(ViewBag.Exito as string))
+            {
+                <div class="alerta-exito" role="status">@ViewBag.Exito</div>
+            }
+
+            <form action="@Url.Action("Registro", "Account")" method="post" autocomplete="on">
+                @Html.AntiForgeryToken()
+                <label for="txtNombre">Nombre</label>
+                <input type="text" id="txtNombre" name="txtNombre" maxlength="60" required
+                       placeholder="Ej.: Juan" value="@ViewBag.Nombre" />
+
+                <label for="txtApellido">Apellido</label>
+                <input type="text" id="txtApellido" name="txtApellido" maxlength="60" required
+                       placeholder="Ej.: Calero" value="@ViewBag.Apellido" />
+
+                <label for="txtCorreo">Correo electr&oacute;nico</label>
+                <input type="email" id="txtCorreo" name="txtCorreo" maxlength="120" required
+                       placeholder="Ej.: juan@correo.com" value="@ViewBag.Correo" />
+
+                <label for="txtDocumento">Cédula / Pasaporte (opcional)</label>
+                <input type="text" id="txtDocumento" name="txtDocumento" maxlength="30"
+                       placeholder="Si no la ingresa se factura como Consumidor Final"
+                       value="@ViewBag.Documento" />
+
+                <label for="txtPassword">Contraseña (8 a 64 caracteres)</label>
+                <input type="password" id="txtPassword" name="txtPassword" maxlength="64" required
+                       autocomplete="new-password" />
+
+                <label for="txtPassword2">Confirmar contraseña</label>
+                <input type="password" id="txtPassword2" name="txtPassword2" maxlength="64" required
+                       autocomplete="new-password" />
+
+                <button type="submit" class="btn-login">Crear cuenta</button>
+            </form>
+
+            <p class="login-hint">
+                ¿Ya tiene cuenta? <a href="@Url.Action("Index", "Account")">Inicie sesión aquí</a>.
+            </p>
+        </section>
+    </main>
+</body>
+</html>

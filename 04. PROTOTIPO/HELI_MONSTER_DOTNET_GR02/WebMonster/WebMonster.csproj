@@ -97,6 +97,7 @@
     <Content Include="Global.asax" />
     <Content Include="resources\monster_logo.svg" />
     <Content Include="resources\cliente_generico.svg" />
+    <Content Include="resources\monster_experiencia.jpeg" />
     <Content Include="resources\fotos_clientes\LEEME.txt" />
     <Content Include="Web.config" />
   </ItemGroup>
@@ -122,6 +123,7 @@
     <Compile Include="Models\ConexionBD.cs" />
     <Compile Include="Models\HashContrasena.cs" />
     <Compile Include="Models\GeneradorCodigos.cs" />
+    <Compile Include="Models\GeneradorUsuario.cs" />
     <Compile Include="Models\CuentaAutenticada.cs" />
     <Compile Include="Models\CuentaListada.cs" />
     <Compile Include="Models\CuentaRepository.cs" />
@@ -150,6 +152,7 @@
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Views\Shared\_MenuDinamico.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
+    <Content Include="Views\Account\Registro.cshtml" />
     <Content Include="Views\Bienvenida\Index.cshtml" />
     <Content Include="Views\Pedido\Index.cshtml" />
     <Content Include="Views\Pedido\Resumen.cshtml" />

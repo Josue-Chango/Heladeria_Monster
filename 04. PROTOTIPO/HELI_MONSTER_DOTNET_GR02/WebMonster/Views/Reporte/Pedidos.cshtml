@@ -1,10 +1,19 @@
 @model System.Data.DataSet
+@using WebMonster.Models
 @{
     Layout = null;
     System.Data.DataTable tabla = Model.Tables["Pedidos"];
     string usuario = ViewBag.Usuario as string ?? "";
     string fecha = ViewBag.Fecha as string ?? "";
     int total = ViewBag.Total != null ? Convert.ToInt32(ViewBag.Total) : tabla.Rows.Count;
+    string filtroDia = ViewBag.FiltroDia as string ?? "";
+    string filtroDocumento = ViewBag.FiltroDocumento as string ?? "";
+    string filtroHelado = ViewBag.FiltroHelado as string ?? "";
+    string filtroCono = ViewBag.FiltroCono as string ?? "";
+    string filtroCliente = ViewBag.FiltroCliente as string ?? "";
+    List<OpcionCatalogo> helados = ViewBag.Helados as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
+    List<OpcionCatalogo> conos = ViewBag.Conos as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
+    List<ClienteListado> clientes = ViewBag.Clientes as List<ClienteListado> ?? new List<ClienteListado>();
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -12,11 +21,33 @@
     <meta charset="utf-8" />
     <title>Reporte de pedidos | Heladería Master Monster</title>
     <link href="@Url.Content("~/Content/reportes.css")" rel="stylesheet" type="text/css" />
+    <style>
+        .rp-filtros {
+            background: #fff7ec;
+            border: 1px solid #eadfce;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin: 16px 0 4px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .rp-filtros label { font-size: 12px; font-weight: 600; color: #5d4037; display: block; margin-bottom: 3px; }
+        .rp-filtros input, .rp-filtros select {
+            padding: 6px 9px; border: 1px solid #eadfce; border-radius: 7px; font-size: 13px; font-family: inherit;
+        }
+        .rp-filtros button {
+            background: #e6398a; color: #fff; border: none; border-radius: 8px;
+            padding: 8px 16px; font-weight: 700; cursor: pointer; font-size: 13px;
+        }
+        @@media print { .rp-filtros { display: none; } }
+    </style>
 </head>
 <body>
     <div class="rp-acciones">
         <button type="button" class="btn-guardar" onclick="window.print();">Imprimir / Guardar PDF</button>
-        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a facturación</a>
     </div>
 
     <div class="rp-pagina">
@@ -30,13 +61,56 @@
             </div>
         </header>
 
+        <!-- Filtros del reporte -->
+        <form class="rp-filtros" method="get" action="@Url.Action("Pedidos", "Reporte")">
+            <div>
+                <label for="fDia">D&iacute;a</label>
+                <input type="date" id="fDia" name="dia" value="@filtroDia" />
+            </div>
+            <div>
+                <label for="fDocumento">C&eacute;dula / Pasaporte</label>
+                <input type="text" id="fDocumento" name="documento" maxlength="30" value="@filtroDocumento" />
+            </div>
+            <div>
+                <label for="fHelado">Tipo de helado</label>
+                <select id="fHelado" name="helado">
+                    <option value="">Todos</option>
+                    @foreach (OpcionCatalogo helado in helados)
+                    {
+                        <option value="@helado.Codigo" selected="@(filtroHelado == helado.Codigo.ToString())">@helado.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="fCono">Tipo de cono</label>
+                <select id="fCono" name="cono">
+                    <option value="">Todos</option>
+                    @foreach (OpcionCatalogo cono in conos)
+                    {
+                        <option value="@cono.Codigo" selected="@(filtroCono == cono.Codigo.ToString())">@cono.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div>
+                <label for="fCliente">Cliente</label>
+                <select id="fCliente" name="cliente">
+                    <option value="">Todos</option>
+                    @foreach (ClienteListado cliente in clientes)
+                    {
+                        <option value="@cliente.NombreCompleto" selected="@(filtroCliente == cliente.NombreCompleto)">@cliente.NombreCompleto</option>
+                    }
+                </select>
+            </div>
+            <button type="submit">Filtrar</button>
+        </form>
+
         <table class="rp-tabla">
             <thead>
                 <tr>
                     <th>N.º pedido</th>
                     <th>Fecha de confirmaci&oacute;n</th>
                     <th>Cliente</th>
-                    <th>C&eacute;dula</th>
+                    <th>C&eacute;dula / Pasaporte</th>
                     <th>Helado</th>
                     <th>Cono</th>
                     <th>Extras</th>
@@ -50,7 +124,7 @@
                         <td>HEP-@Convert.ToInt64(fila["HEPED_CODIGO"]).ToString("D8")</td>
                         <td>@Convert.ToDateTime(fila["HEPED_FECCON"]).ToString("dd/MM/yyyy HH:mm")</td>
                         <td>@fila["CLIENTE"]</td>
-                        <td>@fila["HECLI_CEDULA"]</td>
+                        <td>@(fila["HECLI_CEDULA"] == DBNull.Value || string.IsNullOrWhiteSpace(Convert.ToString(fila["HECLI_CEDULA"])) ? "Consumidor Final" : Convert.ToString(fila["HECLI_CEDULA"]))</td>
                         <td>@fila["HEHEL_NOMBRE"]</td>
                         <td>@fila["HECON_NOMBRE"]</td>
                         <td style="text-align: center;">@fila["EXTRAS_N"]</td>
@@ -59,14 +133,14 @@
                 }
                 @if (tabla.Rows.Count == 0)
                 {
-                    <tr><td colspan="8" class="tabla-vacia">No hay pedidos registrados.</td></tr>
+                    <tr><td colspan="8" class="tabla-vacia">No hay pedidos para los filtros seleccionados.</td></tr>
                 }
             </tbody>
         </table>
 
         <footer class="rp-pie">
             <span>Heladería Master Monster &middot; M&oacute;dulo de Reportes</span>
-            <span>Listado generado desde SQL Server (HEPED_PEDIDO + HECLI_CLIENTE + HEPXE_PEDIDO_EXTRA)</span>
+            <span>Documento generado autom&aacute;ticamente</span>
         </footer>
     </div>
 </body>

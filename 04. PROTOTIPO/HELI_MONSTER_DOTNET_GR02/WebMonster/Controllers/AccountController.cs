@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Data.SqlClient;
 using System.Web;
 using System.Web.Mvc;
 using WebMonster.App_Start;
@@ -17,6 +18,8 @@ namespace WebMonster.Controllers
     public class AccountController : Controller
     {
         private readonly CuentaRepository cuentaRepository = new CuentaRepository();
+        private readonly ClienteRepository clientes = new ClienteRepository();
+        private readonly CuentaRepository cuentas = new CuentaRepository();
 
         [HttpGet]
         public ActionResult Index()
@@ -103,6 +106,192 @@ namespace WebMonster.Controllers
             Session.Clear();
             Session.Abandon();
             return Redirect("~/Account/Index");
+        }
+
+        /* ---------------------------------------------------------------
+         * Registro de cuenta nueva desde el login
+         * ------------------------------------------------------------- */
+
+        [HttpGet]
+        public ActionResult Registro()
+        {
+            if (Session["Cuenta"] != null)
+            {
+                return RedirectToAction("Index", "Bienvenida");
+            }
+            return View();
+        }
+
+        /// <summary>
+        /// Crea el cliente, su cuenta y le asigna el perfil de usuario por
+        /// defecto en una única transacción. El usuario de acceso se genera
+        /// automáticamente con las dos primeras letras del nombre y el
+        /// apellido (con incremento numérico si ya existe), y la contraseña
+        /// se guarda como hash PBKDF2 con sal.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Registro(string txtNombre, string txtApellido, string txtCorreo,
+            string txtDocumento, string txtPassword, string txtPassword2)
+        {
+            string nombre = Normalizar(txtNombre);
+            string apellido = Normalizar(txtApellido);
+            string correo = Normalizar(txtCorreo);
+            string documento = Normalizar(txtDocumento);
+            string password = txtPassword ?? "";
+            string password2 = txtPassword2 ?? "";
+
+            string error = ValidarRegistro(nombre, apellido, correo, documento, password, password2);
+            if (error != null)
+            {
+                ViewBag.Error = error;
+                ViewBag.Nombre = nombre;
+                ViewBag.Apellido = apellido;
+                ViewBag.Correo = correo;
+                ViewBag.Documento = documento;
+                return View();
+            }
+
+            try
+            {
+                // La cédula/pasaporte es opcional; si se ingresa no debe
+                // pertenecer a otro cliente.
+                if (clientes.CedulaEnUso(documento, null))
+                {
+                    ViewBag.Error = "Ese documento ya está registrado con otra cuenta.";
+                    ViewBag.Nombre = nombre;
+                    ViewBag.Apellido = apellido;
+                    ViewBag.Correo = correo;
+                    ViewBag.Documento = documento;
+                    return View();
+                }
+
+                Cliente nuevo = new Cliente
+                {
+                    Nombre = nombre,
+                    Apellido = apellido,
+                    Correo = correo.ToLowerInvariant(),
+                    Cedula = documento.Length == 0 ? null : documento
+                };
+
+                string usuario;
+                long codCliente;
+                CuentaAutenticada cuenta;
+                using (SqlConnection conexion = ConexionBD.Obtener())
+                using (SqlTransaction transaccion = conexion.BeginTransaction())
+                {
+                    try
+                    {
+                        codCliente = clientes.InsertarTransaccion(conexion, transaccion, nuevo);
+                        usuario = GeneradorUsuario.Generar(nombre, apellido,
+                            candidato => cuentas.ExisteUsuario(candidato, null));
+                        if (usuario.Length == 0)
+                        {
+                            throw new ExcepcionNegocio(
+                                "No fue posible generar un usuario de acceso. Intente con otros datos.");
+                        }
+                        cuentas.Crear(conexion, transaccion, codCliente, usuario, password, true);
+                        UsuarioPerfilRepository.AsignarPerfilTransaccion(conexion, transaccion,
+                            usuario, "CLIENTE");
+                        transaccion.Commit();
+                    }
+                    catch (Exception)
+                    {
+                        try { transaccion.Rollback(); } catch (Exception) { }
+                        throw;
+                    }
+                }
+
+                // Autenticar y abrir la sesión con la cuenta recién creada.
+                cuenta = cuentas.Autenticar(usuario, password);
+                if (cuenta == null)
+                {
+                    ViewBag.Exito = "Cuenta creada con el usuario " + usuario + ". Ya puede iniciar sesión.";
+                    return View();
+                }
+
+                Session.Clear();
+                Session["Cuenta"] = cuenta;
+                try
+                {
+                    HashSet<string> permisos = new HashSet<string>(StringComparer.Ordinal);
+                    MenuRepository menus = new MenuRepository();
+                    if (cuenta.Perfiles != null)
+                    {
+                        foreach (Perfil perfil in cuenta.Perfiles)
+                        {
+                            if (perfil.CodPerfil != null)
+                            {
+                                permisos.UnionWith(menus.CodigosDePerfil(perfil.CodPerfil));
+                            }
+                        }
+                    }
+                    Session[PermisoMenuAttribute.AtributoPermisos] = permisos;
+                }
+                catch (Exception)
+                {
+                    // Sin la instantánea el filtro consulta en vivo (fail-closed).
+                }
+
+                return RedirectToAction("Index", "Bienvenida");
+            }
+            catch (ExcepcionNegocio ex)
+            {
+                ViewBag.Error = ex.Message;
+            }
+            catch (Exception)
+            {
+                ViewBag.Error = "No fue posible crear la cuenta. Revise la conexión con la base de datos.";
+            }
+
+            ViewBag.Nombre = nombre;
+            ViewBag.Apellido = apellido;
+            ViewBag.Correo = correo;
+            ViewBag.Documento = documento;
+            return View();
+        }
+
+        /// <summary>Validaciones del registro de cuenta nueva.</summary>
+        private static string ValidarRegistro(string nombre, string apellido, string correo,
+            string documento, string password, string password2)
+        {
+            if (nombre.Length < 2 || nombre.Length > 60)
+            {
+                return "El nombre es obligatorio (2 a 60 caracteres).";
+            }
+            if (apellido.Length < 2 || apellido.Length > 60)
+            {
+                return "El apellido es obligatorio (2 a 60 caracteres).";
+            }
+            if (correo.Length == 0 || correo.Length > 120
+                || !System.Text.RegularExpressions.Regex.IsMatch(
+                    correo, @"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"))
+            {
+                return "Ingrese un correo electrónico válido.";
+            }
+            if (documento.Length > 0 && !EsDocumentoValido(documento))
+            {
+                return "El documento debe ser una cédula de 10 dígitos o un pasaporte válido.";
+            }
+            if (password.Length < 8 || password.Length > 64)
+            {
+                return "La contraseña debe tener entre 8 y 64 caracteres.";
+            }
+            if (password != password2)
+            {
+                return "Las contraseñas no coinciden.";
+            }
+            return null;
+        }
+
+        /// <summary>Cédula de 10 dígitos o pasaporte alfanumérico (5 a 20 caracteres).</summary>
+        private static bool EsDocumentoValido(string documento)
+        {
+            if (System.Text.RegularExpressions.Regex.IsMatch(documento, "^[0-9]+$"))
+            {
+                return documento.Length == 10 && documento != "0000000000";
+            }
+            return System.Text.RegularExpressions.Regex.IsMatch(documento, "^[A-Za-z0-9]{5,20}$");
         }
 
         private static string Normalizar(string valor)

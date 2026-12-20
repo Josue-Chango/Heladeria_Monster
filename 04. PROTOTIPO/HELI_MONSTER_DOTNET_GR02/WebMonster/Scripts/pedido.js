@@ -1,11 +1,10 @@
 /*
- * Comportamiento del formulario index de pedidos (RF-HEL-001 a RF-HEL-024):
- * 1) Validación inmediata de los datos del cliente (CU-002.04, MSG-001 a MSG-003).
- * 2) Combobox de helado/cono con vista previa de la imagen (CU-004, RN-004).
- * 3) Extras como casillas independientes con resaltado (CU-005, RN-003/RN-005).
- * 4) Previsualización de la fotografía de perfil (RF-HEL-009).
- * 5) El envío solo ocurre con helado y cono seleccionados (RN-024) y el botón
- *    se deshabilita durante el envío contra el doble clic (RF-HEL-022).
+ * Comportamiento del formulario de registro de pedidos:
+ * 1) Validación inmediata de los datos de facturación.
+ * 2) Combobox de helado/cono con vista previa de la imagen.
+ * 3) Extras como casillas independientes con resaltado.
+ * 4) El envío solo ocurre con helado y cono seleccionados y el botón
+ *    se deshabilita durante el envío contra el doble clic.
  */
 (function () {
     "use strict";
@@ -22,7 +21,7 @@
     var botonConfirmar = document.getElementById("btnConfirmar");
     var mensajeCliente = document.getElementById("mensajeCliente");
 
-    /* ---------- 1) Datos del cliente ---------- */
+    /* ---------- 1) Datos de facturación ---------- */
     function campoValido(campo, condicion) {
         if (!campo) return true;
         var correcto = condicion();
@@ -34,20 +33,28 @@
         var nombre = document.getElementById("txtNombre");
         var apellido = document.getElementById("txtApellido");
         var correo = document.getElementById("txtCorreo");
-        var cedula = document.getElementById("txtCedula");
+        var documento = document.getElementById("txtCedula");
         var errores = [];
 
         campoValido(nombre, function () { return nombre.value.trim().length >= 2; })
-            || errores.push("El nombre es obligatorio (2 a 60 caracteres) (MSG-001).");
+            || errores.push("El nombre es obligatorio (2 a 60 caracteres).");
         campoValido(apellido, function () { return apellido.value.trim().length >= 2; })
-            || errores.push("El apellido es obligatorio (2 a 60 caracteres) (MSG-001).");
+            || errores.push("El apellido es obligatorio (2 a 60 caracteres).");
         campoValido(correo, function () {
             return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(correo.value.trim());
-        }) || errores.push("Ingrese un correo electrónico válido (MSG-002).");
-        campoValido(cedula, function () { return /^[1-9][0-9]{9}$/.test(cedula.value.trim()); })
-            || errores.push("La cédula debe tener 10 dígitos numéricos (MSG-003).");
+        }) || errores.push("Ingrese un correo electrónico válido.");
+        campoValido(documento, function () { return esDocumentoValido(documento.value.trim()); })
+            || errores.push("El documento debe ser una cédula de 10 dígitos o un pasaporte válido.");
 
         return errores;
+    }
+
+    function esDocumentoValido(documento) {
+        if (documento.length === 0) return true; // opcional: Consumidor Final
+        if (/^[0-9]+$/.test(documento)) {
+            return documento.length === 10 && documento !== "0000000000";
+        }
+        return /^[A-Za-z0-9]{5,20}$/.test(documento);
     }
 
     /* ---------- 2) Combobox con imagen ---------- */
@@ -85,56 +92,26 @@
         refrescar();
     });
 
-    /* ---------- 4) Previsualización de la fotografía ---------- */
-    var entradaFoto = document.getElementById("fotoPerfilInput");
-    if (entradaFoto) {
-        entradaFoto.addEventListener("change", function () {
-            var imagen = document.getElementById("fotoPerfilImg");
-            var marcador = document.getElementById("fotoPerfilSf");
-            if (!entradaFoto.files || !entradaFoto.files[0]) return;
-
-            var archivo = entradaFoto.files[0];
-            var maxBytes = 5 * 1024 * 1024;
-            if (archivo.size > maxBytes) {
-                mostrarMensaje("La imagen supera el tamaño máximo de 5 MB (MSG-006).", true);
-                entradaFoto.value = "";
-                return;
-            }
-            var lector = new FileReader();
-            lector.onload = function (evento) {
-                if (imagen) {
-                    imagen.src = evento.target.result;
-                    imagen.style.display = "inline-block";
-                    imagen.style.visibility = "visible";
-                }
-                if (marcador) marcador.style.display = "none";
-                mostrarMensaje("", false);
-            };
-            lector.readAsDataURL(archivo);
-        });
-    }
-
     function mostrarMensaje(texto, esError) {
         if (!mensajeCliente) return;
         mensajeCliente.textContent = texto;
         mensajeCliente.className = texto
             ? (esError ? "alerta-error" : "alerta-exito")
             : "oculto";
-        if (texto) mensajeCliente.classList.add("en-formulario");
     }
 
-    /* ---------- 5) Envío protegido ---------- */
+    /* ---------- 4) Envío protegido ---------- */
     formulario.addEventListener("submit", function () {
         var errores = validarCliente();
         if (!comboHelado || !comboHelado.value) {
-            errores.push("Seleccione un sabor de helado (MSG-004).");
+            errores.push("Seleccione un sabor de helado.");
         }
         if (!comboCono || !comboCono.value) {
-            errores.push("Seleccione un sabor de cono (MSG-005).");
+            errores.push("Seleccione un sabor de cono.");
         }
         if (errores.length > 0) {
             mostrarMensaje(errores.join(" "), true);
-            return false; // RN-024: no se envía sin helado y cono.
+            return false; // no se envía sin helado y cono
         }
         if (botonConfirmar) {
             botonConfirmar.disabled = true;

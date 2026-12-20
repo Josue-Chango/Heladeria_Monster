@@ -296,7 +296,7 @@ namespace WebMonster.Controllers
         }
 
         /// <summary>Validaciones del cliente (MSG-001 a MSG-003).</summary>
-        private static List<string> ValidarCliente(string nombre, string apellido, string correo, string cedula)
+        private static List<string> ValidarCliente(string nombre, string apellido, string correo, string documento)
         {
             List<string> errores = new List<string>();
             if (nombre.Length < 2 || nombre.Length > 60 || string.IsNullOrWhiteSpace(nombre))
@@ -311,12 +311,21 @@ namespace WebMonster.Controllers
             {
                 errores.Add("Ingrese un correo electrónico válido.");
             }
-            if (!System.Text.RegularExpressions.Regex.IsMatch(cedula, @"^[0-9]{10}$")
-                || cedula == "0000000000")
+            if (documento.Length > 0 && !EsDocumentoValido(documento))
             {
-                errores.Add("La cédula debe tener 10 dígitos numéricos (MSG-003).");
+                errores.Add("El documento debe ser una cédula de 10 dígitos o un pasaporte válido.");
             }
             return errores;
+        }
+
+        /// <summary>Cédula de 10 dígitos o pasaporte alfanumérico (5 a 20 caracteres).</summary>
+        private static bool EsDocumentoValido(string documento)
+        {
+            if (System.Text.RegularExpressions.Regex.IsMatch(documento, "^[0-9]+$"))
+            {
+                return documento.Length == 10 && documento != "0000000000";
+            }
+            return System.Text.RegularExpressions.Regex.IsMatch(documento, "^[A-Za-z0-9]{5,20}$");
         }
 
         private static bool EsCorreoValido(string correo)

@@ -97,14 +97,18 @@ namespace WebMonster.Models
             }
         }
 
-        /// <summary>¿La cédula ya pertenece a otro cliente?</summary>
+        /// <summary>¿La cédula/pasaporte ya pertenece a otro cliente? (ignora vacíos)</summary>
         public bool CedulaEnUso(string cedula, long? exceptoCodigo)
         {
+            if (string.IsNullOrWhiteSpace(cedula))
+            {
+                return false;
+            }
             string sql = "SELECT COUNT(*) FROM HECLI_CLIENTE WHERE HECLI_CEDULA = @cedula";
             using (SqlConnection conexion = ConexionBD.Obtener())
             using (SqlCommand comando = new SqlCommand(sql, conexion))
             {
-                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 10).Value = cedula ?? "";
+                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value = cedula.Trim();
                 if (exceptoCodigo.HasValue)
                 {
                     sql += " AND HECLI_CODIGO <> @codigo";
@@ -125,9 +129,34 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@nombre", SqlDbType.VarChar, 60).Value = cliente.Nombre;
                 comando.Parameters.Add("@apellido", SqlDbType.VarChar, 60).Value = cliente.Apellido;
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
-                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 10).Value = cliente.Cedula;
+                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
                 comando.ExecuteNonQuery();
             }
+        }
+
+        /// <summary>
+        /// Inserta un cliente nuevo dentro de una transacción externa
+        /// (autorregistro desde el login) y devuelve su código.
+        /// </summary>
+        public long InsertarTransaccion(SqlConnection conexion, SqlTransaction transaccion, Cliente cliente)
+        {
+            long codigo;
+            using (SqlCommand comando = new SqlCommand(SqlSiguienteCodigo, conexion, transaccion))
+            {
+                codigo = Convert.ToInt64(comando.ExecuteScalar());
+            }
+            using (SqlCommand comando = new SqlCommand(SqlInsertar, conexion, transaccion))
+            {
+                comando.Parameters.Add("@codigo", SqlDbType.BigInt).Value = codigo;
+                comando.Parameters.Add("@nombre", SqlDbType.VarChar, 60).Value = cliente.Nombre;
+                comando.Parameters.Add("@apellido", SqlDbType.VarChar, 60).Value = cliente.Apellido;
+                comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
+                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
+                comando.ExecuteNonQuery();
+            }
+            return codigo;
         }
 
         public bool Actualizar(Cliente cliente)
@@ -138,7 +167,8 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@nombre", SqlDbType.VarChar, 60).Value = cliente.Nombre;
                 comando.Parameters.Add("@apellido", SqlDbType.VarChar, 60).Value = cliente.Apellido;
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = cliente.Correo;
-                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 10).Value = cliente.Cedula;
+                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
+                    (object)(string.IsNullOrWhiteSpace(cliente.Cedula) ? null : cliente.Cedula.Trim()) ?? DBNull.Value;
                 comando.Parameters.Add("@codigo", SqlDbType.BigInt).Value = cliente.Codigo;
                 return comando.ExecuteNonQuery() > 0;
             }
@@ -156,22 +186,29 @@ namespace WebMonster.Models
 
         /// <summary>
         /// Actualiza los datos de contacto del cliente autenticado al
-        /// confirmar un pedido (dentro de la transacción del pedido,
-        /// RF-HEL-018/RN-028: el propietario no cambia, solo sus datos).
+        /// confirmar un pedido (dentro de la transacción del pedido):
+        /// nombre, apellido y correo. La cédula/pasaporte se gestiona en el
+        /// mantenimiento de cuentas y solo se completa aquí si el cliente
+        /// aún no tenía una.
         /// </summary>
         public static void ActualizarContacto(SqlConnection conexion, SqlTransaction transaccion,
                 long codCliente, string nombre, string apellido, string correo, string cedula)
         {
             using (SqlCommand comando = new SqlCommand(
                 "UPDATE HECLI_CLIENTE SET HECLI_NOMBRE = @nombre, HECLI_APELLI = @apellido, " +
-                "HECLI_CORREO = @correo WHERE HECLI_CODIGO = @codigo AND HECLI_CEDULA = @cedula",
+                "HECLI_CORREO = @correo, " +
+                "HECLI_CEDULA = CASE WHEN HECLI_CEDULA IS NULL OR HECLI_CEDULA = '' " +
+                "  THEN CASE WHEN @cedula IS NULL OR @cedula = '' THEN HECLI_CEDULA ELSE @cedula END " +
+                "  ELSE HECLI_CEDULA END " +
+                "WHERE HECLI_CODIGO = @codigo",
                 conexion, transaccion))
             {
                 comando.Parameters.Add("@nombre", SqlDbType.VarChar, 60).Value = nombre;
                 comando.Parameters.Add("@apellido", SqlDbType.VarChar, 60).Value = apellido;
                 comando.Parameters.Add("@correo", SqlDbType.VarChar, 120).Value = correo;
+                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 30).Value =
+                    (object)(string.IsNullOrWhiteSpace(cedula) ? null : cedula.Trim()) ?? DBNull.Value;
                 comando.Parameters.Add("@codigo", SqlDbType.BigInt).Value = codCliente;
-                comando.Parameters.Add("@cedula", SqlDbType.VarChar, 10).Value = cedula;
                 comando.ExecuteNonQuery();
             }
         }

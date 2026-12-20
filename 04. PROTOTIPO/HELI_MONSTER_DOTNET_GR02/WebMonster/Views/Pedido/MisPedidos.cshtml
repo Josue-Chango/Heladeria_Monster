@@ -1,12 +1,12 @@
-@using WebMonster.Models
+﻿@using WebMonster.Models
 @{
     ViewBag.Title = "Mis pedidos";
     List<PedidoListado> pedidos = ViewBag.Pedidos as List<PedidoListado> ?? new List<PedidoListado>();
 }
 <header class="encabezado">
-    <div class="bienvenida">M&oacute;dulo de pedidos &middot; consulta</div>
+    <div class="bienvenida">Pedidos &middot; consulta</div>
     <div class="titulo">Mis pedidos</div>
-    <div class="texto">Pedidos confirmados por su cuenta (CU-007, RF-HEL-024)</div>
+    <div class="texto">Pedidos confirmados por su cuenta</div>
 </header>
 
 @if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))

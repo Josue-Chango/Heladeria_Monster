@@ -1,6 +1,6 @@
-@using WebMonster.Models
+﻿@using WebMonster.Models
 @{
-    ViewBag.Title = "Mantenimiento de clientes";
+    ViewBag.Title = "Mantenimiento de Cuentas";
     Cliente cliente = ViewBag.Cliente as Cliente;
     WebMonster.Models.CuentaListada cuenta = ViewBag.Cuenta as WebMonster.Models.CuentaListada;
     List<ClienteListado> clientes = ViewBag.Clientes as List<ClienteListado> ?? new List<ClienteListado>();
@@ -11,9 +11,9 @@
 }
 
 <header class="encabezado">
-    <div class="bienvenida">Cat&aacute;logo &middot; Mantenimiento de clientes</div>
-    <div class="titulo">Mantenimiento de Clientes</div>
-    <div class="texto">CRUD con Tab Page: datos del cliente y cuenta de usuario</div>
+    <div class="bienvenida">Cat&aacute;logo &middot; Mantenimiento de cuentas</div>
+    <div class="titulo">Mantenimiento de Cuentas</div>
+    <div class="texto">Datos de los clientes y sus cuentas de usuario</div>
 </header>
 
 @if (!string.IsNullOrEmpty(ViewBag.MensajeExito as string))
@@ -39,8 +39,7 @@
             <div class="tp-card">
                 <h2>@(modoEdicion ? "Editar cliente " + cliente.Codigo : "Nuevo cliente")</h2>
                 <p class="texto-modulo">
-                    Datos de la tabla HECLI_CLIENTE. La cédula identifica a la persona
-                    (RN-015) y no puede repetirse (RN-028).
+                    Datos del cliente. El documento (cédula o pasaporte) es opcional y no puede repetirse.
                 </p>
                 <form action="@Url.Action("Guardar")" method="post">
                     @Html.AntiForgeryToken()
@@ -63,9 +62,8 @@
                                    value="@(cliente != null ? cliente.Correo : "")" />
                         </div>
                         <div>
-                            <label for="txtCedula">C&eacute;dula</label>
-                            <input type="text" id="txtCedula" name="txtCedula" maxlength="10" required
-                                   inputmode="numeric" value="@(cliente != null ? cliente.Cedula : "")" />
+                            <label for="txtCedula">C&eacute;dula / Pasaporte (opcional)</label>
+                            <input type="text" id="txtCedula" name="txtCedula" maxlength="30" value="@(cliente != null ? cliente.Cedula : "")" />
                         </div>
                     </div>
                     <div class="form-acciones">

@@ -48,25 +48,33 @@ namespace WebMonster.Models
 
         private long Registrar(SqlConnection conexion, SqlTransaction transaccion, PedidoNuevo datos)
         {
-            // 1. El propietario es el cliente de la cuenta autenticada y su
-            //    cédula debe corresponder (RN-028, RN-038). Nunca se acepta
-            //    un propietario enviado por el navegador.
+            // 1. El propietario es el cliente de la cuenta autenticada
+            //    (RF-HEL-018, RN-038). Nunca se acepta un propietario enviado
+            //    por el navegador. Si el cliente tiene cédula/pasaporte
+            //    registrado debe coincidir; si no tiene, se acepta el que
+            //    escriba (facturación) o se queda como Consumidor Final.
             using (SqlCommand comando = new SqlCommand(
                 "SELECT HECLI_CEDULA FROM HECLI_CLIENTE WHERE HECLI_CODIGO = @cliente",
                 conexion, transaccion))
             {
                 comando.Parameters.Add("@cliente", SqlDbType.BigInt).Value = datos.CodCliente;
-                object cedula = comando.ExecuteScalar();
-                if (cedula == null || cedula == DBNull.Value)
+                object cedulaRegistrada = comando.ExecuteScalar();
+                bool clienteExiste = cedulaRegistrada != null;
+                bool sinDocumentoRegistrado = cedulaRegistrada == null || cedulaRegistrada == DBNull.Value
+                    || string.IsNullOrWhiteSpace(Convert.ToString(cedulaRegistrada));
+                if (!clienteExiste)
                 {
                     throw new ExcepcionNegocio(
                         "No se encontró el cliente de la cuenta autenticada. Inicie sesión nuevamente.");
                 }
-                if (!string.Equals(Convert.ToString(cedula), datos.Cedula, StringComparison.Ordinal))
+                string cedulaCliente = sinDocumentoRegistrado ? "" : Convert.ToString(cedulaRegistrada).Trim();
+                bool pedidoSinDocumento = string.IsNullOrWhiteSpace(datos.Cedula);
+                if (!sinDocumentoRegistrado && !pedidoSinDocumento
+                    && !string.Equals(cedulaCliente, datos.Cedula.Trim(), StringComparison.Ordinal))
                 {
                     throw new ExcepcionNegocio(
-                        "La cédula ingresada no corresponde a la cuenta autenticada; "
-                        + "el pedido debe confirmarse con su propia cédula.");
+                        "El documento de facturación no corresponde a la cuenta autenticada; "
+                        + "el pedido debe confirmarse con su propio documento.");
                 }
             }
 

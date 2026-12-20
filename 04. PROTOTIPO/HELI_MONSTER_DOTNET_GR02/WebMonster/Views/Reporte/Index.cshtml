@@ -1,12 +1,12 @@
 @using WebMonster.Models
 @{
-    ViewBag.Title = "Reportes";
+    ViewBag.Title = "Facturación del pedido";
     List<PedidoListado> pedidos = ViewBag.Pedidos as List<PedidoListado> ?? new List<PedidoListado>();
 }
 <header class="encabezado">
-    <div class="bienvenida">M&oacute;dulo de reportes</div>
-    <div class="titulo">Reportes de la Heladería Master Monster</div>
-    <div class="texto">Factura del pedido y listados de impresión (Ctrl+P para generar el PDF)</div>
+    <div class="bienvenida">Reportes &middot; Facturación</div>
+    <div class="titulo">Facturación del pedido</div>
+    <div class="texto">Seleccione un pedido para ver su factura e imprimirla (Ctrl+P para generar el PDF)</div>
 </header>
 
 @if (!string.IsNullOrEmpty(ViewBag.Error as string))
@@ -18,8 +18,7 @@
     <h2>Factura del pedido</h2>
     <p class="texto-modulo">
         Seleccione el pedido del combobox (el código nunca se digita) y abra su
-        factura con los datos del cliente, el helado, el cono, los extras y la
-        fotografía.
+        factura con los datos del cliente, el helado, el cono y los extras.
     </p>
     <form action="@Url.Action("Factura")" method="get">
         <label for="cmbPedido">Pedido confirmado</label>

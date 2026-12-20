@@ -1,4 +1,7 @@
-﻿/* ============================================================
+﻿SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+/* ============================================================
    04_datos_prueba_pedidos_sqlserver.sql — Pedidos de prueba
    ------------------------------------------------------------
    Registra dos pedidos confirmados para poblar la consulta,

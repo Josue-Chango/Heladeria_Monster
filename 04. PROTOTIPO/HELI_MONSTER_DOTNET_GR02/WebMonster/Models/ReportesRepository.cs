@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 
@@ -70,10 +71,59 @@ namespace WebMonster.Models
             return datos;
         }
 
-        /// <summary>Reporte de pedidos confirmados (tabla completa).</summary>
-        public DataSet Pedidos()
+        /// <summary>
+        /// Reporte de pedidos confirmados con filtros opcionales: día
+        /// (yyyy-MM-dd), documento (cédula/pasaporte), sabor de helado y de
+        /// cono (código del catálogo) y nombre del cliente.
+        /// </summary>
+        public DataSet Pedidos(string dia, string documento, string helado, string cono, string cliente)
         {
             DataSet datos = new DataSet("Pedidos");
+            var condiciones = new List<string>();
+            var parametros = new List<SqlParameter>();
+
+            if (!string.IsNullOrWhiteSpace(dia))
+            {
+                DateTime fechaFiltro;
+                if (DateTime.TryParse(dia, out fechaFiltro))
+                {
+                    condiciones.Add("CAST(p.HEPED_FECCON AS DATE) = @dia");
+                    parametros.Add(new SqlParameter("@dia", SqlDbType.Date) { Value = fechaFiltro.Date });
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(documento))
+            {
+                condiciones.Add("cl.HECLI_CEDULA = @documento");
+                parametros.Add(new SqlParameter("@documento", SqlDbType.VarChar, 30) { Value = documento });
+            }
+            if (!string.IsNullOrWhiteSpace(helado))
+            {
+                int codHelado;
+                if (int.TryParse(helado, out codHelado))
+                {
+                    condiciones.Add("p.HEHEL_CODIGO = @helado");
+                    parametros.Add(new SqlParameter("@helado", SqlDbType.Int) { Value = codHelado });
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(cono))
+            {
+                int codCono;
+                if (int.TryParse(cono, out codCono))
+                {
+                    condiciones.Add("p.HECON_CODIGO = @cono");
+                    parametros.Add(new SqlParameter("@cono", SqlDbType.Int) { Value = codCono });
+                }
+            }
+            if (!string.IsNullOrWhiteSpace(cliente))
+            {
+                condiciones.Add("CONCAT(cl.HECLI_NOMBRE, ' ', cl.HECLI_APELLI) LIKE @cliente");
+                parametros.Add(new SqlParameter("@cliente", SqlDbType.VarChar, 130) { Value = "%" + cliente + "%" });
+            }
+
+            string filtro = condiciones.Count > 0
+                ? "WHERE " + string.Join(" AND ", condiciones.ToArray())
+                : "";
+
             using (SqlConnection conexion = ConexionBD.Obtener())
             {
                 string sql =
@@ -87,10 +137,15 @@ namespace WebMonster.Models
                     "INNER JOIN HECLI_CLIENTE cl ON cl.HECLI_CODIGO = p.HECLI_CODIGO " +
                     "INNER JOIN HEHEL_HELADO h ON h.HEHEL_CODIGO = p.HEHEL_CODIGO " +
                     "INNER JOIN HECON_CONO c ON c.HECON_CODIGO = p.HECON_CODIGO " +
-                    "ORDER BY p.HEPED_FECCON DESC, p.HEPED_CODIGO DESC";
+                    filtro +
+                    " ORDER BY p.HEPED_FECCON DESC, p.HEPED_CODIGO DESC";
 
                 using (SqlDataAdapter adaptador = new SqlDataAdapter(sql, conexion))
                 {
+                    foreach (SqlParameter parametro in parametros)
+                    {
+                        adaptador.SelectCommand.Parameters.Add(parametro);
+                    }
                     adaptador.Fill(datos, "Pedidos");
                 }
             }

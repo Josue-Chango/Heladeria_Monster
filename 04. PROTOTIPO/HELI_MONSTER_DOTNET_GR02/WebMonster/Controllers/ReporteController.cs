@@ -8,49 +8,57 @@ using WebMonster.Models;
 namespace WebMonster.Controllers
 {
     /// <summary>
-    /// Reportes de impresión del aplicativo (M-08): opción de menú 010/011/012.
+    /// Reportes de impresión del aplicativo (M-08):
+    /// - Index: portal "Facturación del pedido" con el combobox de pedidos
+    ///   (el pedido se selecciona, nunca se digita su código). Accesible a
+    ///   todos los perfiles: cada cuenta ve sus pedidos; los perfiles con la
+    ///   opción de reportes ven todos.
+    /// - Factura?codigo=NN: factura del pedido (diseño tipo factura),
+    ///   accesible a cualquier perfil autenticado.
+    /// - Pedidos: listado de pedidos confirmados con filtros de búsqueda.
+    /// - Catalogo: listado del catálogo del menú.
     ///
-    /// - Index: portal de reportes con el combobox de pedidos (el pedido se
-    ///   selecciona, nunca se digita su código).
-    /// - Factura?codigo=NN: factura del pedido (tipo factura con datos del
-    ///   cliente, helado, cono, extras y fotografía).
-    /// - Pedidos: listado de todos los pedidos confirmados.
-    /// - Catalogo: listado del catálogo del menú (helados, conos, extras).
-    ///
-    /// Igual que en el proyecto de referencia, el equivalente de los PDF se
-    /// resuelve con vistas Razor de impresión (Ctrl+P → "Guardar como PDF").
+    /// El equivalente de los PDF se resuelve con vistas Razor de impresión
+    /// (Ctrl+P → "Guardar como PDF").
     /// </summary>
     [FiltroAutenticacion]
     public class ReporteController : Controller
     {
-        private const string OpcionFactura = "010";
-        private const string OpcionPedidos = "011";
-        private const string OpcionCatalogo = "012";
+        private const string OpcionReportes = "011";
 
         private readonly ReportesRepository reportesRepository = new ReportesRepository();
         private readonly PedidoRepository pedidoRepository = new PedidoRepository();
 
-        /// <summary>Portal de reportes (opción 010): combobox de pedidos.</summary>
+        /// <summary>Portal de facturación: combobox de pedidos.</summary>
         [HttpGet]
-        [PermisoMenu(OpcionFactura)]
         public ActionResult Index()
         {
             try
             {
-                ViewBag.Pedidos = pedidoRepository.ListarTodos();
+                // Los perfiles con la opción de reportes ven todos los
+                // pedidos; el resto (clientes) solo los propios.
+                if (PermisoMenuAttribute.Puede(this, OpcionReportes))
+                {
+                    ViewBag.Pedidos = pedidoRepository.ListarTodos();
+                }
+                else
+                {
+                    CuentaAutenticada cuenta = Session["Cuenta"] as CuentaAutenticada;
+                    ViewBag.Pedidos = cuenta != null
+                        ? pedidoRepository.ListarPorCliente(cuenta.CodCliente)
+                        : new List<PedidoListado>();
+                }
             }
             catch (Exception)
             {
                 ViewBag.Pedidos = new List<PedidoListado>();
-                ViewBag.Error = "No se pudo cargar la lista de pedidos. Revise que SQL Server esté activo "
-                    + "y la cadena de conexión en Web.config.";
+                ViewBag.Error = "No se pudo cargar la lista de pedidos. Revise la conexión con la base de datos.";
             }
             return View();
         }
 
-        /// <summary>Factura de un pedido (diseño tipo factura).</summary>
+        /// <summary>Factura de un pedido (diseño tipo factura), para cualquier perfil.</summary>
         [HttpGet]
-        [PermisoMenu(OpcionFactura)]
         public ActionResult Factura(string codigo)
         {
             string cod = Normalizar(codigo);
@@ -78,35 +86,44 @@ namespace WebMonster.Controllers
             catch (Exception)
             {
                 return VistaSinDatos(
-                    "No se pudo generar el reporte. Revise que SQL Server esté activo "
-                    + "y la cadena de conexión en Web.config.");
+                    "No se pudo generar el reporte. Revise la conexión con la base de datos.");
             }
         }
 
-        /// <summary>Reporte de todos los pedidos confirmados.</summary>
+        /// <summary>Reporte de pedidos confirmados con filtros de búsqueda.</summary>
         [HttpGet]
-        [PermisoMenu(OpcionPedidos)]
-        public ActionResult Pedidos()
+        [PermisoMenu(OpcionReportes)]
+        public ActionResult Pedidos(string dia, string documento, string helado,
+            string cono, string cliente)
         {
             try
             {
-                DataSet datos = reportesRepository.Pedidos();
+                DataSet datos = reportesRepository.Pedidos(
+                    Normalizar(dia), Normalizar(documento),
+                    Normalizar(helado), Normalizar(cono), Normalizar(cliente));
                 ViewBag.Usuario = CuentaSesion();
                 ViewBag.Fecha = FechaServidor();
                 ViewBag.Total = datos.Tables["Pedidos"].Rows.Count;
+                ViewBag.FiltroDia = Normalizar(dia);
+                ViewBag.FiltroDocumento = Normalizar(documento);
+                ViewBag.FiltroHelado = Normalizar(helado);
+                ViewBag.FiltroCono = Normalizar(cono);
+                ViewBag.FiltroCliente = Normalizar(cliente);
+                ViewBag.Helados = new CatalogoRepository("HEL").Listar();
+                ViewBag.Conos = new CatalogoRepository("CON").Listar();
+                ViewBag.Clientes = new ClienteRepository().Listar();
                 return View("Pedidos", datos);
             }
             catch (Exception)
             {
                 return VistaSinDatos(
-                    "No se pudo generar el reporte. Revise que SQL Server esté activo "
-                    + "y la cadena de conexión en Web.config.");
+                    "No se pudo generar el reporte. Revise la conexión con la base de datos.");
             }
         }
 
         /// <summary>Reporte del catálogo del menú.</summary>
         [HttpGet]
-        [PermisoMenu(OpcionCatalogo)]
+        [PermisoMenu("012")]
         public ActionResult Catalogo()
         {
             try
@@ -158,7 +175,6 @@ namespace WebMonster.Controllers
                 return DateTime.Now.ToString("dd/MM/yyyy HH:mm");
             }
         }
-
         private static string Normalizar(string valor)
         {
             return valor == null ? "" : valor.Trim();

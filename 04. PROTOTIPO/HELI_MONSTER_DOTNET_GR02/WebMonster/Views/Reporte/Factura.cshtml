@@ -1,4 +1,4 @@
-@model System.Data.DataSet
+﻿@model System.Data.DataSet
 @{
     Layout = null;
 
@@ -31,7 +31,7 @@
 <body>
     <div class="rp-acciones">
         <button type="button" class="btn-guardar" onclick="window.print();">Imprimir / Guardar PDF</button>
-        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a reportes</a>
+        <a class="btn-secundario" href="@Url.Action("Index", "Reporte")">Volver a facturación</a>
     </div>
 
     <div class="rp-pagina">
@@ -64,8 +64,8 @@
                 <dd>@pedido["HECLI_APELLI"]</dd>
                 <dt>Correo electr&oacute;nico:</dt>
                 <dd>@pedido["HECLI_CORREO"]</dd>
-                <dt>C&eacute;dula:</dt>
-                <dd>@pedido["HECLI_CEDULA"]</dd>
+                <dt>C&eacute;dula / Pasaporte:</dt>
+                <dd>@(pedido["HECLI_CEDULA"] == DBNull.Value || string.IsNullOrWhiteSpace(Convert.ToString(pedido["HECLI_CEDULA"])) ? "Consumidor Final" : Convert.ToString(pedido["HECLI_CEDULA"]))</dd>
                 <dt>Fecha de confirmaci&oacute;n:</dt>
                 <dd>@Convert.ToDateTime(pedido["HEPED_FECCON"]).ToString("dd/MM/yyyy HH:mm")</dd>
             </dl>
@@ -149,7 +149,7 @@
 
         <footer class="rp-pie">
             <span>Heladería Master Monster &middot; SIHM GR02</span>
-            <span>Factura generada desde SQL Server (HEPED_PEDIDO + HECLI_CLIENTE + HEEXT_EXTRA)</span>
+            <span>Gracias por preferirnos</span>
         </footer>
     </div>
 </body>

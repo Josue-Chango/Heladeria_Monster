@@ -78,6 +78,32 @@ namespace WebMonster.Models
             "VALUES (@clave, @perfil, CAST(GETDATE() AS DATE), NULL)";
 
         /// <summary>
+        /// Asigna un perfil a una cuenta dentro de una transacción externa
+        /// (autorregistro desde el login: la cuenta nueva recibe su perfil
+        /// por defecto sin pasar por la pantalla de asignación).
+        /// </summary>
+        public static void AsignarPerfilTransaccion(SqlConnection conexion, SqlTransaction transaccion,
+                string claveUsuario, string clavePerfil)
+        {
+            // Regla del módulo: un solo perfil activo por cuenta.
+            using (SqlCommand comando = new SqlCommand(
+                "UPDATE XEUXP_USUPE SET XEUXP_FECRET = CAST(GETDATE() AS DATE) " +
+                "WHERE HECUE_USUARI = @clave AND XEPER_CODIGO <> @perfil AND XEUXP_FECRET IS NULL",
+                conexion, transaccion))
+            {
+                comando.Parameters.Add("@clave", SqlDbType.VarChar, 120).Value = claveUsuario;
+                comando.Parameters.Add("@perfil", SqlDbType.Char, 8).Value = clavePerfil;
+                comando.ExecuteNonQuery();
+            }
+            using (SqlCommand comando = new SqlCommand(SqlInsertar, conexion, transaccion))
+            {
+                comando.Parameters.Add("@clave", SqlDbType.VarChar, 120).Value = claveUsuario;
+                comando.Parameters.Add("@perfil", SqlDbType.Char, 8).Value = clavePerfil;
+                comando.ExecuteNonQuery();
+            }
+        }
+
+        /// <summary>
         /// Lista las cuentas con una asignación activa al perfil indicado,
         /// con búsqueda y paginación.
         /// </summary>

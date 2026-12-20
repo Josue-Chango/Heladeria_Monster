@@ -11,7 +11,7 @@
     string nombrePrecargado = ViewBag.NombrePrecargado as string ?? "";
     string apellidoPrecargado = ViewBag.ApellidoPrecargado as string ?? "";
     string correoPrecargado = ViewBag.CorreoPrecargado as string ?? "";
-    string cedulaPrecargada = ViewBag.CedulaPrecargada as string ?? "";
+    string documentoPrecargado = ViewBag.CedulaPrecargada as string ?? "";
     string observacionesPrecargadas = ViewBag.ObservacionesPrecargadas as string ?? "";
 }
 @section Estilos {
@@ -19,9 +19,8 @@
 }
 
 <header class="encabezado">
-    <div class="bienvenida">M&oacute;dulo de pedidos</div>
-    <div class="titulo">Heladería Master Monster</div>
-    <div class="texto">Formulario <strong>index</strong> &middot; Datos del usuario y Men&uacute;</div>
+    <div class="bienvenida">Pedidos</div>
+    <div class="titulo">Registrar pedido</div>
 </header>
 
 @if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
@@ -38,12 +37,11 @@
     @Html.AntiForgeryToken()
     <input type="hidden" name="tokenPedido" value="@ViewBag.TokenPedido" />
 
-    <!-- ================= Sección: Datos del usuario (CU-002 / CU-003) ================= -->
+    <!-- ================= Sección: Datos de facturación ================= -->
     <section class="seccion-pedido" aria-labelledby="tituloDatos">
-        <h2 id="tituloDatos">Datos del usuario</h2>
+        <h2 id="tituloDatos">Datos de facturaci&oacute;n</h2>
         <p class="subtitulo">
-            Sus datos se precargan de la cuenta autenticada; la c&eacute;dula debe
-            corresponder a su cuenta (RF-HEL-018, RN-028).
+            Verifique sus datos antes de confirmar el pedido.
         </p>
         <div class="datos-grid">
             <div>
@@ -62,34 +60,20 @@
                        placeholder="Ej.: maria@correo.com" value="@correoPrecargado" />
             </div>
             <div>
-                <label for="txtCedula">C&eacute;dula</label>
-                <input type="text" id="txtCedula" name="txtCedula" maxlength="10" required
-                       inputmode="numeric" placeholder="10 dígitos"
-                       value="@cedulaPrecargada" />
-            </div>
-        </div>
-
-        <div class="marco-foto">
-            <img id="fotoPerfilImg" class="previsualizacion" alt="Previsualización de la foto"
-                 style="display: none;" />
-            <div id="fotoPerfilSf" class="marcador">Foto de perfil<br />(opcional)</div>
-            <div>
-                <label for="fotoPerfilInput">Fotografía de perfil (JPG, PNG o WEBP, hasta 5 MB)</label>
-                <input type="file" id="fotoPerfilInput" name="fotoPerfil" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
-                <p class="ayuda-campo">
-                    La fotografía es opcional (RN-019). El sistema genera un nombre
-                    seguro al almacenarla y conserva la referencia en la base (RN-022, RN-032).
-                </p>
+                <label for="txtCedula">Cédula / Pasaporte (opcional)</label>
+                <input type="text" id="txtCedula" name="txtCedula" maxlength="30"
+                       inputmode="numeric" placeholder="Si no la ingresa se factura como Consumidor Final"
+                       value="@documentoPrecargado" />
             </div>
         </div>
     </section>
 
-    <!-- ================= Sección: Menú (CU-004) ================= -->
+    <!-- ================= Sección: Menú ================= -->
     <section class="seccion-pedido" aria-labelledby="tituloMenu">
         <h2 id="tituloMenu">Men&uacute;</h2>
         <p class="subtitulo">
-            Seleccione un solo sabor de helado y un solo sabor de cono (RN-001, RN-002);
-            cambiar uno no altera el otro (RN-004).
+            Seleccione un solo sabor de helado y un solo sabor de cono;
+            cambiar uno no altera el otro.
         </p>
         <div class="selector-sabor">
             <div class="bloque-sabor">
@@ -129,12 +113,12 @@
         </div>
     </section>
 
-    <!-- ================= Sección: Extras (CU-005) ================= -->
+    <!-- ================= Sección: Extras ================= -->
     <section class="seccion-pedido" aria-labelledby="tituloExtras">
         <h2 id="tituloExtras">Extras</h2>
         <p class="subtitulo">
-            Marque o desmarque cada extra de forma independiente; puede dejar el
-            pedido sin extras (RN-003).
+            Marque o desmarque cada extra de forma independiente;
+            puede dejar el pedido sin extras.
         </p>
         <div class="extras-grid">
             @foreach (OpcionCatalogo extra in extras)
@@ -155,13 +139,17 @@
 
     <div id="mensajeCliente" class="oculto" role="status"></div>
 
-    <!-- ================= Confirmación (CU-006) ================= -->
+    <!-- ================= Confirmación ================= -->
     <div class="barra-confirmar">
-        <button type="submit" id="btnConfirmar" class="btn-confirmar">Confirmar Pedido</button>
-        <span class="nota">
-            La confirmación se valida en el navegador y en el servidor (RN-016);
-            el pedido se guarda en una única transacción (RN-029, RN-030).
-        </span>
+        <img src="@Url.Content("~/resources/monster_experiencia.jpeg")"
+             alt="Heladería Master Monster" class="imagen-confirmar" />
+        <div>
+            <button type="submit" id="btnConfirmar" class="btn-confirmar">Confirmar Pedido</button>
+            <div class="nota">
+                Su pedido se valida y queda guardado para que pueda consultarlo
+                cuando quiera desde «Mis pedidos».
+            </div>
+        </div>
     </div>
 </form>
 

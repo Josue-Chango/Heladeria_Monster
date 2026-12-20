@@ -221,9 +221,20 @@ namespace WebMonster.Controllers
             return Json(new { codigo = codigo }, JsonRequestBehavior.AllowGet);
         }
 
-        /// <summary>Imágenes disponibles para el combobox del formulario.</summary>
+        /// <summary>
+        /// Imágenes disponibles para el combobox del formulario, filtradas
+        /// por la pestaña: en helados solo imágenes de helados, en conos solo
+        /// de conos y en extras solo de extras.
+        /// </summary>
         protected List<string> ImagenesDisponibles()
         {
+            string prefijoImagen;
+            switch (Tipo)
+            {
+                case "HEL": prefijoImagen = "helado_"; break;
+                case "CON": prefijoImagen = "cono_"; break;
+                default: prefijoImagen = "extra_"; break;
+            }
             List<string> imagenes = new List<string>();
             string carpeta = Server.MapPath("~/resources/catalogo");
             try
@@ -232,10 +243,11 @@ namespace WebMonster.Controllers
                 {
                     imagenes.AddRange(Directory.GetFiles(carpeta)
                         .Select(Path.GetFileName)
-                        .Where(a => a.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
-                                 || a.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
-                                 || a.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
-                                 || a.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                        .Where(a => a.StartsWith(prefijoImagen, StringComparison.OrdinalIgnoreCase)
+                                 && (a.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+                                     || a.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+                                     || a.EndsWith(".jpeg", StringComparison.OrdinalIgnoreCase)
+                                     || a.EndsWith(".png", StringComparison.OrdinalIgnoreCase)))
                         .OrderBy(a => a));
                 }
             }

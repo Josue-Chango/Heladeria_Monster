@@ -1,4 +1,7 @@
-﻿/*==============================================================*/
+﻿SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+/*==============================================================*/
 /* SIHM - Heladería Master Monster (GR02)                       */
 /* 01_ddl_heladeria_sqlserver.sql                               */
 /*                                                              */
@@ -38,6 +41,8 @@ GO
 
 /*==============================================================*/
 /* Tabla: HECLI_CLIENTE (CLIENTE)                               */
+/* HECLI_CEDULA admite cédula (10 dígitos) o pasaporte; es      */
+/* opcional (índice único filtrado: ignora nulos).              */
 /*==============================================================*/
 CREATE TABLE dbo.HECLI_CLIENTE
 (
@@ -45,12 +50,16 @@ CREATE TABLE dbo.HECLI_CLIENTE
     HECLI_NOMBRE VARCHAR(60) NOT NULL,
     HECLI_APELLI VARCHAR(60) NOT NULL,
     HECLI_CORREO VARCHAR(120) NOT NULL,
-    HECLI_CEDULA VARCHAR(10) NOT NULL,
+    HECLI_CEDULA VARCHAR(30) NULL,
     HECLI_FECREG DATETIME NOT NULL,
     PRIMARY KEY (HECLI_CODIGO)
 );
 GO
-CREATE UNIQUE INDEX HECLI_CLIENTE_AK ON dbo.HECLI_CLIENTE (HECLI_CEDULA);
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+CREATE UNIQUE INDEX HECLI_CLIENTE_AK ON dbo.HECLI_CLIENTE (HECLI_CEDULA)
+    WHERE HECLI_CEDULA IS NOT NULL;
 GO
 
 /*==============================================================*/

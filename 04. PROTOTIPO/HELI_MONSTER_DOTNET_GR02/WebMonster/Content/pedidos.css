@@ -110,7 +110,15 @@
     align-items: center;
     flex-wrap: wrap;
 }
-.barra-confirmar .nota { font-size: 12.5px; color: var(--texto-suave, #7a6a62); }
+.barra-confirmar .nota { font-size: 12.5px; color: var(--texto-suave, #7a6a62); max-width: 420px; }
+.imagen-confirmar {
+    width: 110px;
+    height: 74px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--borde, #eadfce);
+    box-shadow: 0 3px 10px rgba(93, 64, 55, 0.15);
+}
 .btn-confirmar {
     background: linear-gradient(135deg, var(--fresa, #e6398a), var(--fresa-oscura, #c2185b));
     color: #fff;

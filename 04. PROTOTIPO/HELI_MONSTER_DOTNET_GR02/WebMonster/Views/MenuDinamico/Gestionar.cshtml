@@ -1,4 +1,4 @@
-@using WebMonster.Models
+﻿@using WebMonster.Models
 @{
     Layout = null;
 
@@ -25,9 +25,9 @@
     @Html.Partial("_MenuDinamico")
 
     <header class="encabezado">
-        <div class="bienvenida">Subsistema de Seguridad</div>
-        <div class="titulo">Agregar opciones a perfil</div>
-        <div class="texto">Men&uacute; Dinámico &middot; Heladería Master Monster</div>
+        <div class="bienvenida">Seguridad</div>
+        <div class="titulo">Opciones de perfil</div>
+        <div class="texto">Subsistema de Seguridad &middot; Heladería Master Monster</div>
     </header>
 
     <main class="crud-page">
@@ -46,9 +46,7 @@
             <section class="crud-card" aria-labelledby="tituloSelector">
                 <h2 id="tituloSelector">Agregar opciones al perfil</h2>
                 <p class="texto-modulo">
-                    Seleccione un perfil y marque las opciones que podr&aacute; ver en el
-                    men&uacute;. Lo marcado se asigna con fecha (XEOXP_FECASI) y lo
-                    desmarcado se retira l&oacute;gicamente (XEOXP_FECRET).
+                    Seleccione un perfil y marque las opciones que podr&aacute; ver en su men&uacute;.
                 </p>
                 <div class="selector-perfil">
                     <label for="cmbPerfil">Perfil</label>
