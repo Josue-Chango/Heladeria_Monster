@@ -44,6 +44,10 @@ namespace WebMonster.Controllers
                 ViewBag.MensajeError = "No se pudieron cargar los datos. Revise SQL Server, "
                     + "la cadena de conexión en Web.config y las tablas de Seguridad.";
             }
+            // Cuenta en sesión: se excluye de «Retirar todas» para evitar el
+            // auto-bloqueo del perfil activo.
+            CuentaAutenticada logueada = Session["Cuenta"] as CuentaAutenticada;
+            ViewBag.UsuarioActual = logueada != null ? logueada.Usuario : "";
             return View();
         }
 

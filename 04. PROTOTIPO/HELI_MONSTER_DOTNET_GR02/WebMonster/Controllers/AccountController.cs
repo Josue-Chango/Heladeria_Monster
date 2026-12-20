@@ -123,6 +123,26 @@ namespace WebMonster.Controllers
         }
 
         /// <summary>
+        /// Confirmación del registro: muestra el usuario de acceso generado
+        /// para la cuenta nueva.
+        /// </summary>
+        [HttpGet]
+        public ActionResult RegistroExitoso()
+        {
+            if (Session["Cuenta"] == null)
+            {
+                return RedirectToAction("Index", "Account");
+            }
+            string usuario = TempData["UsuarioGenerado"] as string;
+            if (string.IsNullOrEmpty(usuario))
+            {
+                return RedirectToAction("Index", "Bienvenida");
+            }
+            ViewBag.UsuarioGenerado = usuario;
+            return View();
+        }
+
+        /// <summary>
         /// Crea el cliente, su cuenta y le asigna el perfil de usuario por
         /// defecto en una única transacción. El usuario de acceso se genera
         /// automáticamente con las dos primeras letras del nombre y el
@@ -249,7 +269,9 @@ namespace WebMonster.Controllers
                     // Sin la instantánea el filtro consulta en vivo (fail-closed).
                 }
 
-                return RedirectToAction("Index", "Bienvenida");
+                // Confirmación del registro: se muestra el usuario generado.
+                TempData["UsuarioGenerado"] = usuario;
+                return RedirectToAction("RegistroExitoso");
             }
             catch (ExcepcionNegocio ex)
             {

@@ -154,6 +154,7 @@
     <Content Include="Views\Shared\_MenuDinamico.cshtml" />
     <Content Include="Views\Account\Index.cshtml" />
     <Content Include="Views\Account\Registro.cshtml" />
+    <Content Include="Views\Account\RegistroExitoso.cshtml" />
     <Content Include="Views\Account\MiCuenta.cshtml" />
     <Content Include="Views\Bienvenida\Index.cshtml" />
     <Content Include="Views\Pedido\Index.cshtml" />

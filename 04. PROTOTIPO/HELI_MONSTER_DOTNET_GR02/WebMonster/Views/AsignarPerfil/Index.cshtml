@@ -106,6 +106,8 @@
             <div class="ap-botones">
                 <button type="button" id="btnAsignar" class="asignar" disabled>&rarr; Asignar</button>
                 <button type="button" id="btnRetirar" class="retirar" disabled>&larr; Retirar</button>
+                <button type="button" id="btnAsignarTodas" class="asignar" disabled>&rarr;&rarr; Asignar todas</button>
+                <button type="button" id="btnRetirarTodas" class="retirar" disabled>&larr;&larr; Retirar todas</button>
             </div>
 
             <!-- ===== Lista: no asignadas al perfil ===== -->
@@ -143,8 +145,11 @@
             var botonGuardar = document.getElementById("btnGuardar");
             var botonAsignar = document.getElementById("btnAsignar");
             var botonRetirar = document.getElementById("btnRetirar");
+            var botonAsignarTodas = document.getElementById("btnAsignarTodas");
+            var botonRetirarTodas = document.getElementById("btnRetirarTodas");
             var mensaje = document.getElementById("mensajeEstado");
             var token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+            var usuarioActual = "@(ViewBag.UsuarioActual)";
 
             var estado = {
                 asignados: [],
@@ -202,6 +207,8 @@
             function refrescarBotones() {
                 botonAsignar.disabled = !estado.seleccionNoAsig;
                 botonRetirar.disabled = !estado.seleccionAsig;
+                botonAsignarTodas.disabled = !comboPerfil.value;
+                botonRetirarTodas.disabled = !comboPerfil.value;
             }
 
             function mover(clave, asignado) {
@@ -276,6 +283,58 @@
             botonRetirar.addEventListener("click", function () {
                 if (estado.seleccionAsig) mover(estado.seleccionAsig, true);
             });
+
+            /* ---------- Mover todas las cuentas de una lista ---------- */
+            async function moverTodas(direccion) {
+                if (!comboPerfil.value) return;
+                var esAsignar = direccion === "asignar";
+                var totalPaginas = esAsignar ? estado.paginasNoAsig : estado.paginasAsig;
+                var busqueda = esAsignar
+                    ? document.getElementById("searchNoAsig").value
+                    : document.getElementById("searchAsig").value;
+                var movidas = 0;
+
+                for (var pagina = 1; pagina <= totalPaginas; pagina++) {
+                    var url = "@Url.Action("ObtenerListas", "AsignarPerfil")"
+                        + "?idPerfil=" + encodeURIComponent(comboPerfil.value)
+                        + (esAsignar
+                            ? "&pageNoAsig=" + pagina + "&searchNoAsig=" + encodeURIComponent(busqueda)
+                            : "&pageAsig=" + pagina + "&searchAsig=" + encodeURIComponent(busqueda));
+                    var datos = await fetch(url, { credentials: "same-origin" })
+                        .then(function (r) { return r.json(); })
+                        .catch(function () { return null; });
+                    if (!datos) { continue; }
+                    var filas = esAsignar ? datos.noAsignados : datos.asignados;
+                    (filas || []).forEach(function (cuenta) {
+                        // El usuario en sesión no puede quitarse su perfil
+                        // activo (protección contra el auto-bloqueo).
+                        if (!esAsignar && cuenta.claveUsuario === usuarioActual) return;
+                        if (esAsignar) {
+                            if (estado.agregar.indexOf(cuenta.claveUsuario) === -1) {
+                                estado.agregar.push(cuenta.claveUsuario);
+                                estado.retirar = estado.retirar.filter(function (u) { return u !== cuenta.claveUsuario; });
+                                movidas++;
+                            }
+                        } else {
+                            if (estado.retirar.indexOf(cuenta.claveUsuario) === -1) {
+                                estado.retirar.push(cuenta.claveUsuario);
+                                estado.agregar = estado.agregar.filter(function (u) { return u !== cuenta.claveUsuario; });
+                                movidas++;
+                            }
+                        }
+                    });
+                }
+                estado.paginaAsig = 1;
+                estado.paginaNoAsig = 1;
+                cargar();
+                mostrarEstado(movidas > 0
+                    ? "Se movieron " + movidas + " cuentas. Recuerde «Guardar cambios»."
+                    : "No hay cuentas por mover en esa lista.",
+                    movidas > 0 ? "exito" : "error");
+            }
+
+            botonAsignarTodas.addEventListener("click", function () { moverTodas("asignar"); });
+            botonRetirarTodas.addEventListener("click", function () { moverTodas("retirar"); });
 
             botonGuardar.addEventListener("click", function () {
                 if (!comboPerfil.value) { mostrarEstado("Seleccione un perfil.", "error"); return; }

@@ -1,0 +1,43 @@
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cuenta creada | Heladería Master Monster</title>
+    <link href="@Url.Content("~/Content/style_JCH.css")" rel="stylesheet" type="text/css" />
+</head>
+<body>
+    <main class="login-page">
+        <section class="login-card" aria-labelledby="tituloExito">
+            <div class="login-brand">
+                <img src="@Url.Content("~/resources/monster_logo.svg")" alt="" />
+                <span>Master Monster</span>
+            </div>
+            <h1 id="tituloExito">¡Cuenta creada!</h1>
+            <p class="login-subtitle">
+                Su cuenta est&aacute; lista y ya tiene la sesi&oacute;n iniciada.
+            </p>
+
+            <div class="alerta-exito" role="status">
+                Su usuario de acceso es:
+                <strong style="font-size: 18px; display: block; margin-top: 4px; letter-spacing: 1px;">
+                    @ViewBag.UsuarioGenerado
+                </strong>
+            </div>
+
+            <p class="login-hint">
+                Guárdelo para iniciar sesión en el futuro. La contraseña es la
+                que registr&oacute; al crear la cuenta.
+            </p>
+
+            <form action="@Url.Action("Index", "Bienvenida")" method="get">
+                <button type="submit" class="btn-login">Ir al inicio</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>
