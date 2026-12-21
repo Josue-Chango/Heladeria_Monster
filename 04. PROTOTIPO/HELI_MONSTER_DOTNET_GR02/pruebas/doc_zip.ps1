@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = "Stop"
-$tmp = "$env:TEMP\opencode\docx_work"
-$salida = "05. DOCUMENTACIÓN\REPORTES_SIHM_WEBMONSTER_GR02.docx"
+$tmp = "$env:TEMP\opencode\pptx_new"
+$salida = "05. DOCUMENTACIÓN\REPORTES_SIHM_WEBMONSTER_GR02.pptx"
 if (Test-Path $salida) { Remove-Item $salida -Force }
 $zipTemp = "$env:TEMP\opencode\salida_docx.zip"
 if (Test-Path $zipTemp) { Remove-Item $zipTemp -Force }
