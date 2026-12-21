@@ -1637,7 +1637,7 @@ Shadow=0
 <a:ManuallyResized>1</a:ManuallyResized>
 </o:TextSymbol>
 <o:RelationshipSymbol Id="o8">
-<a:Rect>((19851,-57400), (26150,-35600))</a:Rect>
+<a:Rect>((22600,-57400), (23400,-35600))</a:Rect>
 <a:ListOfPoints>((23000,-57000),(23000,-36000))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -1657,7 +1657,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o12">
-<a:Rect>((17271,-57250), (26300,-35450))</a:Rect>
+<a:Rect>((22750,-57250), (23550,-35450))</a:Rect>
 <a:ListOfPoints>((23150,-56850),(23150,-35850))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -1757,7 +1757,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o26">
-<a:Rect>((98750,-69170), (127550,-65531))</a:Rect>
+<a:Rect>((98750,-68250), (127550,-66450))</a:Rect>
 <a:ListOfPoints>((127150,-67850),(113000,-67850),(113000,-66850),(99150,-66850))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -1872,6 +1872,7 @@ LABL 0 Arial,11,N</a:FontList>
 CODE 0 Arial,8,N
 Attributes 0 Arial,11,N
 EntityPrimaryAttribute 0 Arial,11,U
+EntityForeignAttribute 0 Arial,8,N
 Identifiers 0 Arial,10,N
 STRN 0 Arial,11,N
 DISPNAME 0 Arial,14,B
@@ -2642,7 +2643,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o51">
-<a:Rect>((38750,-25170), (72550,-22531))</a:Rect>
+<a:Rect>((38750,-24250), (72550,-23450))</a:Rect>
 <a:ListOfPoints>((39150,-23850),(72150,-23850))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -4088,7 +4089,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o70">
-<a:Rect>((93750,-26170), (115550,-23531))</a:Rect>
+<a:Rect>((93750,-25250), (115550,-24450))</a:Rect>
 <a:ListOfPoints>((115150,-24850),(94150,-24850))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -5419,7 +5420,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o82">
-<a:Rect>((38750,-26670), (65550,-24031))</a:Rect>
+<a:Rect>((38750,-25750), (65550,-24950))</a:Rect>
 <a:ListOfPoints>((65150,-25350),(39150,-25350))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -5499,7 +5500,7 @@ DESTINATION 0 Arial,11,N</a:FontList>
 </c:Object>
 </o:RelationshipSymbol>
 <o:RelationshipSymbol Id="o89">
-<a:Rect>((98750,-68170), (125550,-65531))</a:Rect>
+<a:Rect>((98750,-67250), (125550,-66450))</a:Rect>
 <a:ListOfPoints>((125150,-66850),(99150,-66850))</a:ListOfPoints>
 <a:CornerStyle>1</a:CornerStyle>
 <a:ArrowStyle>0</a:ArrowStyle>
@@ -7186,12 +7187,12 @@ DAT 1797741933</a:History>
 <a:Code>SIHM_GR02_CONCEPTUAL</a:Code>
 <a:CreationDate>1797741933</a:CreationDate>
 <a:Creator>josue</a:Creator>
-<a:ModificationDate>1797741933</a:ModificationDate>
+<a:ModificationDate>1797740447</a:ModificationDate>
 <a:Modifier>josue</a:Modifier>
 <a:TargetModelURL>file:///C|/Users/josue/Documents/GITHUB/Heladeria_Monster/02. MER/01. CONCEPTUAL/SIHM_GR02_Conceptual.cdm</a:TargetModelURL>
 <a:TargetModelID>4BA02FF5-96D4-4484-BF76-D021487552C1</a:TargetModelID>
 <a:TargetModelClassID>1E597170-9350-11D1-AB3C-0020AF71E433</a:TargetModelClassID>
-<a:TargetModelLastModificationDate>1797741933</a:TargetModelLastModificationDate>
+<a:TargetModelLastModificationDate>1797740447</a:TargetModelLastModificationDate>
 <c:SessionShortcuts>
 <o:Shortcut Ref="o4"/>
 </c:SessionShortcuts>
@@ -7204,7 +7205,7 @@ DAT 1797741933</a:History>
 <a:Creator>josue</a:Creator>
 <a:ModificationDate>1797743429</a:ModificationDate>
 <a:Modifier>josue</a:Modifier>
-<a:TargetModelURL>file:///C|/Users/josue/Documents/GITHUB/Heladeria_Monster/02. MER/03. FÍSICO/SIHM_GR02_Fisico_SQLServer.pdm</a:TargetModelURL>
+<a:TargetModelURL>file:///C|/Users/josue/Documents/GITHUB/Heladeria_Monster/02. MER/03. FÍSICO/02. SQL/SIHM_GR02_Fisico_SQLServer.pdm</a:TargetModelURL>
 <a:TargetModelID>637636FE-C349-44D7-BA44-2CAC8BED92CF</a:TargetModelID>
 <a:TargetModelClassID>CDE44E21-9669-11D1-9914-006097355D9B</a:TargetModelClassID>
 <a:TargetModelLastModificationDate>1797741996</a:TargetModelLastModificationDate>

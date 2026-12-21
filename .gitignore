@@ -5,9 +5,6 @@
 [Bb]in/
 [Oo]bj/
 
-# ===== Fotografías de clientes (artefactos en tiempo de ejecución) =====
-04. PROTOTIPO/HELI_MONSTER_DOTNET_GR02/WebMonster/resources/fotos_clientes/FOTO_*
-
 # ===== Archivos temporales =====
 *.tmp
 ~$*
