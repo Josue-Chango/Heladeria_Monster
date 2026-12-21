@@ -1,4 +1,5 @@
 ﻿@model WebMonster.Models.ResumenPedido
+@using WebMonster.Models
 @{
     ViewBag.Title = "Resumen del pedido";
 
@@ -88,43 +89,46 @@
                 }
             </div>
 
-            <!-- Datos del pedido -->
+            <!-- Líneas del pedido (carrito confirmado) -->
             <div class="bloque-resumen">
-                <h3>Datos del pedido</h3>
-                <div class="eleccion-sabor">
-                    <img src="@Url.Content("~/resources/" + Model.HeladoImagen)" alt="@Model.HeladoNombre" />
-                    <div>
-                        <div class="titulo-mini">Sabor de helado</div>
-                        <div class="nombre-sabor">@Model.HeladoNombre</div>
-                        <div class="titulo-mini">@Model.HeladoCodRef</div>
-                    </div>
-                </div>
-                <div class="eleccion-sabor">
-                    <img src="@Url.Content("~/resources/" + Model.ConoImagen)" alt="@Model.ConoNombre" />
-                    <div>
-                        <div class="titulo-mini">Sabor de cono</div>
-                        <div class="nombre-sabor">@Model.ConoNombre</div>
-                        <div class="titulo-mini">@Model.ConoCodRef</div>
-                    </div>
-                </div>
-                <div class="titulo-mini" style="margin-top: 10px; font-size: 11.5px; color: #7a6a62; text-transform: uppercase;">
-                    Extras seleccionados
-                </div>
-                @if (Model.Extras != null && Model.Extras.Count > 0)
+                <h3>Items del pedido (@Model.CantidadItems)</h3>
+                @if (Model.Lineas != null && Model.Lineas.Count > 0)
                 {
-                    <div class="extras-salida">
-                        @foreach (WebMonster.Models.OpcionCatalogo extra in Model.Extras)
+                    foreach (LineaPedido linea in Model.Lineas)
+                    {
+                        <div class="eleccion-sabor">
+                            <img src="@Url.Content("~/resources/" + linea.HeladoImagen)" alt="@linea.HeladoNombre" />
+                            <div>
+                                <div class="titulo-mini">@linea.Cantidad &times; combo</div>
+                                <div class="nombre-sabor">@linea.HeladoNombre con @linea.ConoNombre</div>
+                                <div class="titulo-mini">@linea.HeladoCodRef &middot; @linea.ConoCodRef</div>
+                                <div class="titulo-mini">
+                                    @Formateador.Dinero(linea.PrecioUnitario + linea.PrecioExtras) c/u &middot;
+                                    importe @Formateador.Dinero(linea.Subtotal)
+                                </div>
+                            </div>
+                        </div>
+                        if (linea.Extras != null && linea.Extras.Count > 0)
                         {
-                            <span class="chip-extra">
-                                <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
-                                @extra.Nombre
-                            </span>
+                            <div class="extras-salida" style="margin: 4px 0 10px 46px;">
+                                @foreach (OpcionCatalogo extra in linea.Extras)
+                                {
+                                    <span class="chip-extra">
+                                        <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
+                                        @extra.Nombre (@Formateador.Dinero(extra.Precio))
+                                    </span>
+                                }
+                            </div>
                         }
+                    }
+                    <div class="titulo-mini" style="margin-top: 10px; font-size: 11.5px; color: #7a6a62; text-transform: uppercase;">
+                        Total del pedido
                     </div>
+                    <div class="nombre-sabor">@Formateador.Dinero(Model.Total)</div>
                 }
                 else
                 {
-                    <p class="sin-extras">El pedido no incluye extras.</p>
+                    <p class="sin-extras">El pedido no tiene líneas registradas.</p>
                 }
             </div>
         </div>

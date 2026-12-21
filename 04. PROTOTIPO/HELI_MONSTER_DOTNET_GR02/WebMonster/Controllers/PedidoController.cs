@@ -10,14 +10,19 @@ using WebMonster.Models;
 namespace WebMonster.Controllers
 {
     /// <summary>
-    /// Módulo de Pedidos del SIHM (Heladería Master Monster).
+    /// Módulo de Pedidos del SIHM (Heladería Master Monster) con CARRITO
+    /// DE COMPRAS (M-06):
     ///
-    /// - Index (GET): formulario index (RF-HEL-001 a RF-HEL-015) con los
-    ///   datos del usuario, la fotografía de perfil, el menú (helado y cono
-    ///   por combobox con imagen) y los extras (casillas independientes).
-    /// - Confirmar (POST): valida todo en el servidor contra el catálogo
-    ///   (RF-HEL-016 a RF-HEL-023), guarda la transacción atómica y aplica
-    ///   POST-Redirect-GET al resumen.
+    /// - Index (GET): el cliente arma el pedido por partes: elige un combo
+    ///   (helado + cono + extras + cantidad) y lo AGREGA AL CARRITO. Puede
+    ///   repetir la operación cuantas veces quiera; el carrito vive en la
+    ///   sesión del usuario.
+    /// - Agregar (POST): valida el combo contra el catálogo y lo suma al
+    ///   carrito (combos iguales incrementan la cantidad).
+    /// - Quitar / Vaciar (POST): retira un ítem del carrito o lo vacía.
+    /// - Confirmar (POST): valida los datos de facturación y confirma TODO
+    ///   el carrito como UN pedido con varias líneas, que produce UNA sola
+    ///   factura (RF-HEL-017 a RF-HEL-023, RN-029, RN-030).
     /// - Resumen (GET): salida por identificador leída de la base
     ///   (RF-HEL-024 a RF-HEL-030), siempre del cliente autenticado.
     /// - MisPedidos (GET): lista de pedidos del cliente autenticado.
@@ -27,6 +32,7 @@ namespace WebMonster.Controllers
     {
         private const int MaxFotografiaBytes = 5 * 1024 * 1024; // RN-020: 5 MB
         private const string TokenPedido = "TokenPedido";
+        private const string ClaveCarrito = "CarritoPedido";
 
         private readonly CatalogoRepository helados = new CatalogoRepository("HEL");
         private readonly CatalogoRepository conos = new CatalogoRepository("CON");
@@ -35,8 +41,8 @@ namespace WebMonster.Controllers
         private readonly PedidoRepository pedidos = new PedidoRepository();
 
         /// <summary>
-        /// Formulario index (RF-HEL-001). El catálogo se carga de la base y
-        /// los datos del cliente autenticado se precargan (CU-002).
+        /// Formulario index (RF-HEL-001). Carga el catálogo, los datos del
+        /// cliente autenticado y el estado actual del carrito.
         /// </summary>
         [HttpGet]
         [PermisoMenu("002")]
@@ -45,20 +51,186 @@ namespace WebMonster.Controllers
             CargarCatalogo();
             PrecargarCliente();
             PrepararToken();
+            PrepararVistaCarrito();
             return View();
         }
 
         /// <summary>
-        /// Confirma el pedido (RF-HEL-017). Protecciones: AntiForgery (CSRF),
-        /// token de una sola vez contra el doble envío (RF-HEL-022, RN-031)
-        /// y validaciones completas en el servidor.
+        /// Agrega un combo al carrito (RF-HEL-016). Validaciones en el
+        /// servidor: helado y cono activos del catálogo, extras activos sin
+        /// duplicados y cantidad entre 1 y 99. Combos idénticos (mismo
+        /// helado, cono y extras) suman su cantidad. Los extras se reciben
+        /// como ARRAY: con un string MVC solo entrega el primero marcado.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermisoMenu("002")]
+        public ActionResult Agregar(string cmbHelado, string cmbCono, string[] chkExtras, string txtCantidad)
+        {
+            List<string> errores = new List<string>();
+
+            int codHelado = EnteroDe(cmbHelado);
+            int codCono = EnteroDe(cmbCono);
+            int cantidad = EnteroDe(txtCantidad);
+            if (cantidad == 0) cantidad = 1; // sin indicar = una unidad
+
+            OpcionCatalogo helado = null;
+            OpcionCatalogo cono = null;
+            try
+            {
+                if (codHelado <= 0)
+                {
+                    errores.Add("Seleccione un sabor de helado.");
+                }
+                else
+                {
+                    helado = helados.BuscarActivo(codHelado);
+                    if (helado == null)
+                    {
+                        errores.Add("El sabor de helado seleccionado ya no está disponible.");
+                    }
+                }
+                if (codCono <= 0)
+                {
+                    errores.Add("Seleccione un sabor de cono.");
+                }
+                else
+                {
+                    cono = conos.BuscarActivo(codCono);
+                    if (cono == null)
+                    {
+                        errores.Add("El sabor de cono seleccionado ya no está disponible.");
+                    }
+                }
+                if (cantidad < 1 || cantidad > PedidoRepository.MaxCantidadLinea)
+                {
+                    errores.Add("La cantidad debe estar entre 1 y "
+                        + PedidoRepository.MaxCantidadLinea + ".");
+                }
+            }
+            catch (Exception)
+            {
+                TempData[ClaveCarrito + "Error"] =
+                    "No fue posible consultar el catálogo. Revise la conexión con SQL Server.";
+                return RedirectToAction("Index");
+            }
+
+            // Extras marcados: deben pertenecer al catálogo activo (RN-017)
+            // sin duplicados (RN-005).
+            List<int> codigosExtras = PartirCodigos(chkExtras);            List<OpcionCatalogo> extrasElegidos = new List<OpcionCatalogo>();
+            try
+            {
+                foreach (int codigo in codigosExtras.Distinct())
+                {
+                    OpcionCatalogo extra = extras.BuscarActivo(codigo);
+                    if (extra == null)
+                    {
+                        errores.Add("Uno de los extras seleccionados ya no está disponible.");
+                        break;
+                    }
+                    extrasElegidos.Add(extra);
+                }
+            }
+            catch (Exception)
+            {
+                TempData[ClaveCarrito + "Error"] =
+                    "No fue posible consultar el catálogo. Revise la conexión con SQL Server.";
+                return RedirectToAction("Index");
+            }
+
+            if (errores.Count > 0)
+            {
+                TempData[ClaveCarrito + "Error"] = string.Join(" ", errores.ToArray());
+                return RedirectToAction("Index");
+            }
+
+            ItemCarrito item = new ItemCarrito
+            {
+                CodHelado = helado.Codigo,
+                CodCono = cono.Codigo,
+                Cantidad = cantidad,
+                CodigosExtras = extrasElegidos.Select(e => e.Codigo).ToList(),
+                HeladoNombre = helado.Nombre,
+                HeladoImagen = helado.Imagen,
+                ConoNombre = cono.Nombre,
+                ConoImagen = cono.Imagen,
+                Extras = extrasElegidos
+            };
+
+            // Combo idéntico: sumar cantidad en lugar de duplicar la línea.
+            string clave = item.Clave();
+            List<ItemCarrito> carrito = Carrito();
+            ItemCarrito existente = carrito.FirstOrDefault(i => i.Clave() == clave);
+            if (existente != null)
+            {
+                existente.Cantidad = Math.Min(
+                    existente.Cantidad + item.Cantidad, PedidoRepository.MaxCantidadLinea);
+                TempData[ClaveCarrito + "Exito"] = "Se sumaron "
+                    + item.Cantidad + " unidad(es) al ítem del carrito.";
+            }
+            else
+            {
+                if (carrito.Count >= 20)
+                {
+                    TempData[ClaveCarrito + "Error"] =
+                        "El carrito admite hasta 20 ítems distintos. Confirme el pedido o quite alguno.";
+                    return RedirectToAction("Index");
+                }
+                carrito.Add(item);
+                TempData[ClaveCarrito + "Exito"] = "Ítem agregado al carrito: "
+                    + item.Cantidad + "× " + helado.Nombre + " con " + cono.Nombre
+                    + (item.CodigosExtras != null && item.CodigosExtras.Count > 0
+                        ? " + " + item.CodigosExtras.Count + " extra(s)." : ".");
+            }
+
+            GuardarCarrito(carrito);
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>Quita un ítem del carrito por su posición.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermisoMenu("002")]
+        public ActionResult Quitar(string indice)
+        {
+            List<ItemCarrito> carrito = Carrito();
+            int posicion;
+            if (int.TryParse(Normalizar(indice), out posicion)
+                && posicion >= 0 && posicion < carrito.Count)
+            {
+                carrito.RemoveAt(posicion);
+                GuardarCarrito(carrito);
+                TempData[ClaveCarrito + "Exito"] = "Ítem retirado del carrito.";
+            }
+            else
+            {
+                TempData[ClaveCarrito + "Error"] = "No se encontró el ítem del carrito.";
+            }
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>Vacía el carrito completo.</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [PermisoMenu("002")]
+        public ActionResult Vaciar()
+        {
+            Session.Remove(ClaveCarrito);
+            TempData[ClaveCarrito + "Exito"] = "El carrito quedó vacío.";
+            return RedirectToAction("Index");
+        }
+
+        /// <summary>
+        /// Confirma el carrito completo como UN pedido con varias líneas
+        /// (RF-HEL-017). Protecciones: AntiForgery (CSRF), token de una sola
+        /// vez contra el doble envío (RF-HEL-022, RN-031) y validaciones
+        /// completas en el servidor.
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
         [PermisoMenu("002")]
         public ActionResult Confirmar(string txtNombre, string txtApellido, string txtCorreo,
-            string txtCedula, string cmbHelado, string cmbCono, string chkExtras,
-            string txtObservaciones, string tokenPedido, HttpPostedFileBase fotoPerfil)
+            string txtCedula, string txtObservaciones, string tokenPedido, HttpPostedFileBase fotoPerfil)
         {
             CuentaAutenticada cuenta = Session["Cuenta"] as CuentaAutenticada;
             if (cuenta == null)
@@ -73,39 +245,42 @@ namespace WebMonster.Controllers
             {
                 CargarCatalogo();
                 PrecargarCliente();
+                PrepararToken();
+                PrepararVistaCarrito();
                 ViewBag.MensajeError = "El envío ya fue procesado. Se creó una sola confirmación del pedido.";
                 return View("Index");
             }
             Session.Remove(TokenPedido);
 
-            // 1. Validar los datos del cliente (CU-002.05, RN-013 a RN-018).
+            // 1. El carrito debe tener al menos un ítem disponible.
+            List<ItemCarrito> carrito = Carrito();
+            if (carrito.Count == 0)
+            {
+                CargarCatalogo();
+                PrecargarCliente();
+                DevolverFormulario(txtNombre, txtApellido, txtCorreo, txtCedula, txtObservaciones);
+                PrepararVistaCarrito();
+                ViewBag.MensajeError = "El carrito está vacío: agregue al menos un helado antes de confirmar.";
+                return View("Index");
+            }
+            if (carrito.Any(i => i.NoDisponible))
+            {
+                CargarCatalogo();
+                PrecargarCliente();
+                DevolverFormulario(txtNombre, txtApellido, txtCorreo, txtCedula, txtObservaciones);
+                PrepararVistaCarrito();
+                ViewBag.MensajeError = "Un ítem del carrito ya no está disponible en el catálogo. "
+                    + "Quítelo del carrito y agréguelo nuevamente.";
+                return View("Index");
+            }
+
+            // 2. Validar los datos del cliente (CU-002.05, RN-013 a RN-018).
             string nombre = Normalizar(txtNombre);
             string apellido = Normalizar(txtApellido);
             string correo = Normalizar(txtCorreo);
             string cedula = Normalizar(txtCedula);
             string observaciones = Normalizar(txtObservaciones);
-
             List<string> errores = ValidarCliente(nombre, apellido, correo, cedula);
-
-            // 2. Validar el menú contra el catálogo (RN-024): exactamente un
-            //    helado y un cono; extras marcados deben pertenecer al
-            //    catálogo activo (RN-017) sin duplicados (RN-005).
-            int codHelado;
-            int codCono;
-            List<int> codigosExtras = PartirCodigos(chkExtras);
-            if (!int.TryParse(Normalizar(cmbHelado), out codHelado))
-            {
-                errores.Add("Seleccione un sabor de helado.");
-            }
-            if (!int.TryParse(Normalizar(cmbCono), out codCono))
-            {
-                errores.Add("Seleccione un sabor de cono.");
-            }
-            HashSet<int> unicos = new HashSet<int>(codigosExtras);
-            if (unicos.Count != codigosExtras.Count)
-            {
-                errores.Add("Un extra no puede registrarse dos veces en el mismo pedido.");
-            }
 
             // 3. Validar y leer la fotografía opcional (CU-003, RN-019 a RN-021).
             byte[] fotoBytes;
@@ -116,14 +291,16 @@ namespace WebMonster.Controllers
             {
                 // Conservar lo escrito (RN-018) y mostrar los mensajes.
                 CargarCatalogo();
-                DevolverFormulario(nombre, apellido, correo, cedula, codHelado, codCono,
-                    codigosExtras, observaciones);
+                PrecargarCliente();
+                DevolverFormulario(nombre, apellido, correo, cedula, observaciones);
+                PrepararVistaCarrito();
                 ViewBag.MensajeError = string.Join(" ", errores.ToArray());
                 return View("Index");
             }
 
             // 4. Confirmar (M-06). El propietario SIEMPRE es el cliente de la
-            //    cuenta autenticada (RF-HEL-018, RN-038).
+            //    cuenta autenticada (RF-HEL-018, RN-038) y los precios los
+            //    recalcula el repositorio desde la base.
             PedidoNuevo pedido = new PedidoNuevo
             {
                 CodCliente = cuenta.CodCliente,
@@ -131,9 +308,7 @@ namespace WebMonster.Controllers
                 Apellido = apellido,
                 Correo = correo,
                 Cedula = cedula,
-                CodHelado = codHelado,
-                CodCono = codCono,
-                CodigosExtras = codigosExtras,
+                Lineas = carrito,
                 Observaciones = observaciones.Length == 0 ? null : observaciones,
                 FotoBytes = fotoBytes,
                 FotoMime = fotoMime
@@ -147,8 +322,9 @@ namespace WebMonster.Controllers
             catch (ExcepcionNegocio ex)
             {
                 CargarCatalogo();
-                DevolverFormulario(nombre, apellido, correo, cedula, codHelado, codCono,
-                    codigosExtras, observaciones);
+                PrecargarCliente();
+                DevolverFormulario(nombre, apellido, correo, cedula, observaciones);
+                PrepararVistaCarrito();
                 ViewBag.MensajeError = ex.Message;
                 return View("Index");
             }
@@ -159,20 +335,24 @@ namespace WebMonster.Controllers
                 pedidos.RegistrarEvento(null, "ERROR",
                     "Fallo al confirmar el pedido de la cuenta " + cuenta.Usuario);
                 CargarCatalogo();
-                DevolverFormulario(nombre, apellido, correo, cedula, codHelado, codCono,
-                    codigosExtras, observaciones);
+                PrecargarCliente();
+                DevolverFormulario(nombre, apellido, correo, cedula, observaciones);
+                PrepararVistaCarrito();
                 ViewBag.MensajeError = "No fue posible guardar el pedido. Intente nuevamente.";
                 return View("Index");
             }
 
-            // 5. Escribir la fotografía en el almacenamiento de la aplicación
+            // 5. El pedido se guardó completo: vaciar el carrito.
+            Session.Remove(ClaveCarrito);
+
+            // 6. Escribir la fotografía en el almacenamiento de la aplicación
             //    y conservar la referencia en la base (RF-HEL-008, RN-032).
             if (fotoBytes != null)
             {
                 GuardarFotografia(codigoPedido, fotoBytes, fotoMime);
             }
 
-            // 6. POST-Redirect-GET: el resumen se abre por GET con el
+            // 7. POST-Redirect-GET: el resumen se abre por GET con el
             //    identificador, así recargar no vuelve a guardar (RF-HEL-030).
             return RedirectToAction("Resumen", new { codigo = codigoPedido });
         }
@@ -208,7 +388,7 @@ namespace WebMonster.Controllers
                     ViewBag.MensajeError = "El pedido consultado no existe.";
                     return View("NoEncontrado");
                 }
-                resumen.Extras = pedidos.ExtrasDePedido(codigoPedido);
+                resumen.Lineas = pedidos.LineasDePedido(codigoPedido);
                 ViewBag.NombreCuenta = cuenta.Nombre();
                 return View(resumen);
             }
@@ -244,6 +424,102 @@ namespace WebMonster.Controllers
             }
             return View();
         }
+
+        /* =====================  Carrito en sesión  ===================== */
+
+        /// <summary>Lista mutable del carrito (siempre válida, aunque vacía).</summary>
+        private List<ItemCarrito> Carrito()
+        {
+            return Session[ClaveCarrito] as List<ItemCarrito> ?? new List<ItemCarrito>();
+        }
+
+        private void GuardarCarrito(List<ItemCarrito> carrito)
+        {
+            Session[ClaveCarrito] = carrito;
+        }
+
+        /// <summary>
+        /// Prepara la vista del carrito: refresca nombres/imagenes desde el
+        /// catálogo vigente y marca como no disponibles los ítems cuyo
+        /// helado, cono o extra ya no está activo.
+        /// </summary>
+        private void PrepararVistaCarrito()
+        {
+            List<ItemCarrito> carrito = Carrito();
+
+            Dictionary<int, OpcionCatalogo> mapaHelados, mapaConos, mapaExtras;
+            try
+            {
+                mapaHelados = helados.ListarActivos().ToDictionary(o => o.Codigo);
+                mapaConos = conos.ListarActivos().ToDictionary(o => o.Codigo);
+                mapaExtras = extras.ListarActivos().ToDictionary(o => o.Codigo);
+            }
+            catch (Exception)
+            {
+                ViewBag.Carrito = carrito;
+                ViewBag.CarritoTotal = 0;
+                return;
+            }
+
+            foreach (ItemCarrito item in carrito)
+            {
+                OpcionCatalogo helado, cono;
+                if (mapaHelados.TryGetValue(item.CodHelado, out helado)
+                    && mapaConos.TryGetValue(item.CodCono, out cono))
+                {
+                    item.HeladoNombre = helado.Nombre;
+                    item.HeladoImagen = helado.Imagen;
+                    item.ConoNombre = cono.Nombre;
+                    item.ConoImagen = cono.Imagen;
+                    item.PrecioUnitario = helado.Precio + cono.Precio;
+
+                    item.Extras = new List<OpcionCatalogo>();
+                    foreach (int codigo in item.CodigosExtras ?? new List<int>())
+                    {
+                        OpcionCatalogo extra;
+                        if (mapaExtras.TryGetValue(codigo, out extra))
+                        {
+                            item.Extras.Add(extra);
+                        }
+                        else
+                        {
+                            item.NoDisponible = true;
+                        }
+                    }
+                }
+                else
+                {
+                    item.NoDisponible = true;
+                }
+            }
+
+            ViewBag.Carrito = carrito;
+            ViewBag.CarritoTotal = TotalCarrito(carrito);
+
+            object exito = TempData[ClaveCarrito + "Exito"];
+            object error = TempData[ClaveCarrito + "Error"];
+            if (exito != null)
+            {
+                ViewBag.MensajeExito = exito.ToString();
+            }
+            if (error != null)
+            {
+                ViewBag.MensajeError = error.ToString();
+            }
+        }
+
+        private static decimal TotalCarrito(List<ItemCarrito> carrito)
+        {
+            decimal total = 0;
+            foreach (ItemCarrito item in carrito)
+            {
+                decimal extras = item.Extras != null ? item.Extras.Sum(e => e.Precio) : 0;
+                total += (item.PrecioUnitario + extras) * item.Cantidad;
+            }
+            return total;
+        }
+
+        /* =====================  Apoyo general  ===================== */
 
         /// <summary>Catálogo vigente para los combobox y casillas del menú.</summary>
         private void CargarCatalogo()
@@ -440,38 +716,45 @@ namespace WebMonster.Controllers
             }
         }
 
-        /// <summary>Restaura el formulario con lo escrito (RN-018).</summary>
+        /// <summary>Restaura el formulario de facturación con lo escrito (RN-018).</summary>
         private void DevolverFormulario(string nombre, string apellido, string correo,
-            string cedula, int codHelado, int codCono, List<int> codigosExtras, string observaciones)
+            string cedula, string observaciones)
         {
             PrepararToken();
             ViewBag.NombrePrecargado = nombre;
             ViewBag.ApellidoPrecargado = apellido;
             ViewBag.CorreoPrecargado = correo;
             ViewBag.CedulaPrecargada = cedula;
-            ViewBag.HeladoSeleccionado = codHelado > 0 ? (int?)codHelado : null;
-            ViewBag.ConoSeleccionado = codCono > 0 ? (int?)codCono : null;
-            ViewBag.ExtrasSeleccionados = codigosExtras ?? new List<int>();
             ViewBag.ObservacionesPrecargadas = observaciones;
         }
 
-        /// <summary>Separa los códigos de extras de la cadena por comas.</summary>
-        private static List<int> PartirCodigos(string cadena)
+        /// <summary>Separa los códigos de extras del array enviado por el formulario.</summary>
+        private static List<int> PartirCodigos(string[] valores)
         {
             List<int> codigos = new List<int>();
-            if (string.IsNullOrWhiteSpace(cadena))
+            if (valores == null)
             {
                 return codigos;
             }
-            foreach (string trozo in cadena.Split(','))
+            foreach (string valor in valores)
             {
-                int codigo;
-                if (int.TryParse(trozo.Trim(), out codigo) && codigo > 0)
+                foreach (string trozo in (valor ?? "").Split(','))
                 {
-                    codigos.Add(codigo);
+                    int codigo;
+                    if (int.TryParse(trozo.Trim(), out codigo) && codigo > 0)
+                    {
+                        codigos.Add(codigo);
+                    }
                 }
             }
             return codigos;
+        }
+
+        /// <summary>Convierte a entero no negativo (vacío o inválido = 0).</summary>
+        private static int EnteroDe(string valor)
+        {
+            int numero;
+            return int.TryParse(Normalizar(valor), out numero) ? numero : 0;
         }
 
         private static string Normalizar(string valor)

@@ -155,3 +155,10 @@ body {
     .rp-acciones { display: none; }
     .rp-pagina { box-shadow: none; margin: 0; max-width: none; border-radius: 0; }
 }
+
+/* Referencias de catalogo dentro de la factura */
+.rp-referencia {
+    color: #8a7a70;
+    font-size: 11.5px;
+    margin-left: 4px;
+}

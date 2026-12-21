@@ -143,6 +143,7 @@
     <Compile Include="Models\ClienteRepository.cs" />
     <Compile Include="Models\Pedido.cs" />
     <Compile Include="Models\PedidoRepository.cs" />
+    <Compile Include="Models\Formateador.cs" />
     <Compile Include="Models\ReportesRepository.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

@@ -4,15 +4,14 @@
     List<OpcionCatalogo> helados = ViewBag.Helados as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
     List<OpcionCatalogo> conos = ViewBag.Conos as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
     List<OpcionCatalogo> extras = ViewBag.Extras as List<OpcionCatalogo> ?? new List<OpcionCatalogo>();
-    HashSet<int> extrasMarcados = ViewBag.ExtrasSeleccionados as HashSet<int>
-        ?? new HashSet<int>(ViewBag.ExtrasSeleccionados as List<int> ?? new List<int>());
-    int? heladoSeleccionado = ViewBag.HeladoSeleccionado;
-    int? conoSeleccionado = ViewBag.ConoSeleccionado;
+    List<ItemCarrito> carrito = ViewBag.Carrito as List<ItemCarrito> ?? new List<ItemCarrito>();
+    decimal carritoTotal = ViewBag.CarritoTotal is decimal ? (decimal)ViewBag.CarritoTotal : 0;
     string nombrePrecargado = ViewBag.NombrePrecargado as string ?? "";
     string apellidoPrecargado = ViewBag.ApellidoPrecargado as string ?? "";
     string correoPrecargado = ViewBag.CorreoPrecargado as string ?? "";
     string documentoPrecargado = ViewBag.CedulaPrecargada as string ?? "";
     string observacionesPrecargadas = ViewBag.ObservacionesPrecargadas as string ?? "";
+    bool carritoVacio = carrito.Count == 0;
 }
 @section Estilos {
     <link href="@Url.Content("~/Content/pedidos.css")" rel="stylesheet" type="text/css" />
@@ -21,6 +20,7 @@
 <header class="encabezado">
     <div class="bienvenida">Pedidos</div>
     <div class="titulo">Registrar pedido</div>
+    <div class="texto">Arme su carrito con uno o varios helados y confirme todo con una sola factura</div>
 </header>
 
 @if (!string.IsNullOrEmpty(ViewBag.MensajeError as string))
@@ -32,17 +32,178 @@
     <div class="alerta-exito" role="status">@ViewBag.MensajeExito</div>
 }
 
-<form id="formPedido" action="@Url.Action("Confirmar", "Pedido")" method="post"
-      enctype="multipart/form-data" novalidate>
-    @Html.AntiForgeryToken()
-    <input type="hidden" name="tokenPedido" value="@ViewBag.TokenPedido" />
+<!-- ================= Sección: Menú (agregar al carrito) ================= -->
+<section class="seccion-pedido" aria-labelledby="tituloMenu">
+    <h2 id="tituloMenu">1 &middot; Elija su helado</h2>
+    <p class="subtitulo">
+        Seleccione un sabor de helado y un sabor de cono, marque los extras
+        opcionales, indique la cantidad y presione &laquo;Agregar al carrito&raquo;.
+        Puede agregar varios helados distintos antes de confirmar.
+    </p>
 
-    <!-- ================= Sección: Datos de facturación ================= -->
-    <section class="seccion-pedido" aria-labelledby="tituloDatos">
-        <h2 id="tituloDatos">Datos de facturaci&oacute;n</h2>
-        <p class="subtitulo">
-            Verifique sus datos antes de confirmar el pedido.
-        </p>
+    <form id="formPedido" action="@Url.Action("Agregar", "Pedido")" method="post" novalidate>
+        @Html.AntiForgeryToken()
+        <div class="selector-sabor">
+            <div class="bloque-sabor">
+                <label for="cmbHelado">Sabor de helado</label>
+                <select id="cmbHelado" name="cmbHelado">
+                    <option value="">Seleccione un sabor...</option>
+                    @foreach (OpcionCatalogo helado in helados)
+                    {
+                        string precioOpcion = helado.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                        <option value="@helado.Codigo"
+                                data-imagen="@Url.Content("~/resources/" + helado.Imagen)"
+                                data-precio="@precioOpcion">
+                            @helado.Nombre &mdash; @Formateador.Dinero(helado.Precio)
+                        </option>
+                    }
+                </select>
+                <img id="imgHelado" class="imagen-seleccion" alt="Imagen del helado"
+                     style="visibility: hidden;" />
+                <div id="lblHelado" class="nombre-seleccion"></div>
+            </div>
+            <div class="bloque-sabor">
+                <label for="cmbCono">Sabor de cono</label>
+                <select id="cmbCono" name="cmbCono">
+                    <option value="">Seleccione un sabor...</option>
+                    @foreach (OpcionCatalogo cono in conos)
+                    {
+                        string precioOpcion = cono.Precio.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                        <option value="@cono.Codigo"
+                                data-imagen="@Url.Content("~/resources/" + cono.Imagen)"
+                                data-precio="@precioOpcion">
+                            @cono.Nombre &mdash; @Formateador.Dinero(cono.Precio)
+                        </option>
+                    }
+                </select>
+                <img id="imgCono" class="imagen-seleccion" alt="Imagen del cono"
+                     style="visibility: hidden;" />
+                <div id="lblCono" class="nombre-seleccion"></div>
+            </div>
+        </div>
+
+        <div class="extras-grid">
+            @foreach (OpcionCatalogo extra in extras)
+            {
+                <label class="extra-item">
+                    <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
+                    <span class="nombre-extra">@extra.Nombre</span>
+                    <span class="precio-extra">@Formateador.Dinero(extra.Precio)</span>
+                    <input type="checkbox" name="chkExtras" value="@extra.Codigo" />
+                </label>
+            }
+        </div>
+
+        <div class="agregar-fila">
+            <div class="campo-cantidad">
+                <label for="txtCantidad">Cantidad</label>
+                <input type="number" id="txtCantidad" name="txtCantidad" min="1" max="99"
+                       value="1" inputmode="numeric" />
+            </div>
+            <div class="precio-combo">
+                <span class="titulo-mini">Precio del combo</span>
+                <strong id="lblPrecioCombo">&mdash;</strong>
+            </div>
+            <button type="submit" id="btnAgregar" class="btn-confirmar">Agregar al carrito</button>
+        </div>
+        <div id="mensajeCliente" class="oculto" role="status"></div>
+    </form>
+</section>
+
+<!-- ================= Sección: Carrito ================= -->
+<section class="seccion-pedido" aria-labelledby="tituloCarrito">
+    <h2 id="tituloCarrito">2 &middot; Su carrito <span class="contador-carrito">(@carrito.Count @(carrito.Count == 1 ? "ítem" : "ítems"))</span></h2>
+
+    @if (carritoVacio)
+    {
+        <p class="subtitulo">El carrito est&aacute; vac&iacute;o. Agregue su primer helado desde la secci&oacute;n anterior.</p>
+    }
+    else
+    {
+        <div class="crud-card" style="padding: 0; overflow-x: auto;">
+            <table class="tabla-datos">
+                <thead>
+                    <tr>
+                        <th style="width: 90px;">Helado</th>
+                        <th style="width: 110px;">Cono</th>
+                        <th>Extras</th>
+                        <th style="width: 80px;">Cant.</th>
+                        <th style="width: 110px;">P. unitario</th>
+                        <th style="width: 110px;">Importe</th>
+                        <th style="width: 100px;">Acci&oacute;n</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < carrito.Count; i++)
+                    {
+                        ItemCarrito item = carrito[i];
+                        decimal extrasItem = item.Extras != null ? item.Extras.Sum(e => e.Precio) : 0;
+                        <tr>
+                            <td>
+                                <img class="mini-imagen" src="@Url.Content("~/resources/" + item.HeladoImagen)" alt="@item.HeladoNombre" />
+                                @item.HeladoNombre
+                            </td>
+                            <td>@item.ConoNombre</td>
+                            <td>
+                                @if (item.Extras != null && item.Extras.Count > 0)
+                                {
+                                    <div class="extras-salida">
+                                        @foreach (OpcionCatalogo extra in item.Extras)
+                                        {
+                                            <span class="chip-extra">
+                                                <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
+                                                @extra.Nombre
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="titulo-mini">Sin extras</span>
+                                }
+                            </td>
+                            <td style="text-align: center;">@item.Cantidad</td>
+                            <td>@Formateador.Dinero(item.PrecioUnitario + extrasItem)</td>
+                            <td><strong>@Formateador.Dinero((item.PrecioUnitario + extrasItem) * item.Cantidad)</strong></td>
+                            <td>
+                                <form action="@Url.Action("Quitar", "Pedido")" method="post"
+                                      onsubmit="return confirm('¿Quitar @item.Cantidad &times; @item.HeladoNombre del carrito?');">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="indice" value="@i" />
+                                    <button type="submit" class="eliminar">Quitar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    <tr>
+                        <td colspan="5" style="text-align: right;"><strong>Total del carrito</strong></td>
+                        <td><strong>@Formateador.Dinero(carritoTotal)</strong></td>
+                        <td></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <form action="@Url.Action("Vaciar", "Pedido")" method="post" class="form-acciones">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn-secundario"
+                    onclick="return confirm('¿Vaciar todo el carrito?');">Vaciar carrito</button>
+        </form>
+    }
+</section>
+
+<!-- ================= Sección: Confirmación ================= -->
+<section class="seccion-pedido" aria-labelledby="tituloConfirmar">
+    <h2 id="tituloConfirmar">3 &middot; Confirmar el pedido</h2>
+    <p class="subtitulo">
+        Verifique sus datos: todo el carrito se confirmar&aacute; como un solo
+        pedido y generar&aacute; una sola factura.
+    </p>
+
+    <form id="formConfirmar" action="@Url.Action("Confirmar", "Pedido")" method="post"
+          enctype="multipart/form-data" novalidate>
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="tokenPedido" value="@ViewBag.TokenPedido" />
+
         <div class="datos-grid">
             <div>
                 <label for="txtNombre">Nombre</label>
@@ -66,92 +227,37 @@
                        value="@documentoPrecargado" />
             </div>
         </div>
-    </section>
-
-    <!-- ================= Sección: Menú ================= -->
-    <section class="seccion-pedido" aria-labelledby="tituloMenu">
-        <h2 id="tituloMenu">Men&uacute;</h2>
-        <p class="subtitulo">
-            Seleccione un solo sabor de helado y un solo sabor de cono;
-            cambiar uno no altera el otro.
-        </p>
-        <div class="selector-sabor">
-            <div class="bloque-sabor">
-                <label for="cmbHelado">Sabor de helado</label>
-                <select id="cmbHelado" name="cmbHelado">
-                    <option value="">Seleccione un sabor...</option>
-                    @foreach (OpcionCatalogo helado in helados)
-                    {
-                        <option value="@helado.Codigo"
-                                data-imagen="@Url.Content("~/resources/" + helado.Imagen)"
-                                selected="@(heladoSeleccionado == helado.Codigo)">
-                            @helado.Nombre
-                        </option>
-                    }
-                </select>
-                <img id="imgHelado" class="imagen-seleccion" alt="Imagen del helado"
-                     style="visibility: hidden;" />
-                <div id="lblHelado" class="nombre-seleccion"></div>
-            </div>
-            <div class="bloque-sabor">
-                <label for="cmbCono">Sabor de cono</label>
-                <select id="cmbCono" name="cmbCono">
-                    <option value="">Seleccione un sabor...</option>
-                    @foreach (OpcionCatalogo cono in conos)
-                    {
-                        <option value="@cono.Codigo"
-                                data-imagen="@Url.Content("~/resources/" + cono.Imagen)"
-                                selected="@(conoSeleccionado == cono.Codigo)">
-                            @cono.Nombre
-                        </option>
-                    }
-                </select>
-                <img id="imgCono" class="imagen-seleccion" alt="Imagen del cono"
-                     style="visibility: hidden;" />
-                <div id="lblCono" class="nombre-seleccion"></div>
-            </div>
-        </div>
-    </section>
-
-    <!-- ================= Sección: Extras ================= -->
-    <section class="seccion-pedido" aria-labelledby="tituloExtras">
-        <h2 id="tituloExtras">Extras</h2>
-        <p class="subtitulo">
-            Marque o desmarque cada extra de forma independiente;
-            puede dejar el pedido sin extras.
-        </p>
-        <div class="extras-grid">
-            @foreach (OpcionCatalogo extra in extras)
-            {
-                <label class="extra-item @(extrasMarcados.Contains(extra.Codigo) ? "marcado" : "")">
-                    <img src="@Url.Content("~/resources/" + extra.Imagen)" alt="@extra.Nombre" />
-                    <span class="nombre-extra">@extra.Nombre</span>
-                    <input type="checkbox" name="chkExtras" value="@extra.Codigo"
-                           checked="@(extrasMarcados.Contains(extra.Codigo))" />
-                </label>
-            }
-        </div>
 
         <label for="txtObservaciones">Observaciones (opcional)</label>
         <textarea id="txtObservaciones" name="txtObservaciones" maxlength="250"
                   placeholder="Ej.: helado en vaso aparte...">@observacionesPrecargadas</textarea>
-    </section>
 
-    <div id="mensajeCliente" class="oculto" role="status"></div>
+        <label for="fotoPerfil">Fotograf&iacute;a del pedido (opcional)</label>
+        <input type="file" id="fotoPerfil" name="fotoPerfil"
+               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+        <p class="ayuda-campo">JPG, PNG o WEBP de hasta 5 MB; si no sube una, la factura usa su foto de perfil.</p>
 
-    <!-- ================= Confirmación ================= -->
-    <div class="barra-confirmar">
-        <img src="@Url.Content("~/resources/monster_experiencia.jpeg")"
-             alt="Heladería Master Monster" class="imagen-confirmar" />
-        <div>
-            <button type="submit" id="btnConfirmar" class="btn-confirmar">Confirmar Pedido</button>
-            <div class="nota">
-                Su pedido se valida y queda guardado para que pueda consultarlo
-                cuando quiera desde «Mis pedidos».
+        <div class="barra-confirmar">
+            <img src="@Url.Content("~/resources/monster_experiencia.jpeg")"
+                 alt="Heladería Master Monster" class="imagen-confirmar" />
+            <div>
+                <button type="submit" id="btnConfirmar" class="btn-confirmar" disabled="@carritoVacio">Confirmar Pedido</button>
+                <div class="nota">
+                    @if (carritoVacio)
+                    {
+                        <text>Agregue al menos un helado al carrito para confirmar el pedido.</text>
+                    }
+                    else
+                    {
+                        <text>Se confirmar&aacute;n @carrito.Count @(carrito.Count == 1 ? "ítem" : "ítems")
+                        del carrito con un total de @Formateador.Dinero(carritoTotal). El pedido
+                        queda guardado para consultarlo desde &laquo;Mis pedidos&raquo;.</text>
+                    }
+                </div>
             </div>
         </div>
-    </div>
-</form>
+    </form>
+</section>
 
 @section Scripts {
     <script src="@Url.Content("~/Scripts/pedido.js")"></script>

@@ -20,9 +20,9 @@
             <tr>
                 <th style="width: 130px;">Pedido</th>
                 <th style="width: 150px;">Fecha de confirmaci&oacute;n</th>
-                <th>Sabor de helado</th>
-                <th>Sabor de cono</th>
-                <th style="width: 90px;">Extras</th>
+                <th>Detalle</th>
+                <th style="width: 80px;">Items</th>
+                <th style="width: 100px;">Total</th>
                 <th>Observaciones</th>
                 <th style="width: 130px;">Acciones</th>
             </tr>
@@ -40,9 +40,9 @@
                 <tr>
                     <td><strong>HEP-@pedido.Codigo.ToString("D8")</strong></td>
                     <td>@pedido.FechaConfirmacion.ToString("dd/MM/yyyy HH:mm")</td>
-                    <td>@pedido.HeladoNombre</td>
-                    <td>@pedido.ConoNombre</td>
-                    <td>@pedido.CantidadExtras</td>
+                    <td>@pedido.LineasTexto</td>
+                    <td style="text-align: center;">@pedido.CantidadItems</td>
+                    <td>@Formateador.Dinero(pedido.Total)</td>
                     <td>@pedido.Observaciones</td>
                     <td>
                         <div class="acciones-fila">

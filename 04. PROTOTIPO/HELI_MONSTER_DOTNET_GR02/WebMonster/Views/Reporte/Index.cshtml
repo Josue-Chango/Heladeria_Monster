@@ -23,7 +23,7 @@
             {
                 <option value="@pedido.Codigo">
                     HEP-@pedido.Codigo.ToString("D8") &middot; @pedido.FechaConfirmacion.ToString("dd/MM/yyyy HH:mm")
-                    &middot; @pedido.NombreCliente &middot; @pedido.HeladoNombre
+                    &middot; @pedido.NombreCliente &middot; @pedido.CantidadItems items &middot; @Formateador.Dinero(pedido.Total)
                 </option>
             }
         </select>

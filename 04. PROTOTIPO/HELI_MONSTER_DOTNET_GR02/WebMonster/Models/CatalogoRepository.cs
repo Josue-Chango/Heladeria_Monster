@@ -27,6 +27,7 @@ namespace WebMonster.Models
         private readonly string columnaNombre;
         private readonly string columnaImagen;
         private readonly string columnaActivo;
+        private readonly string columnaPrecio;
         private readonly string prefijo;
 
         /// <summary>Crea el repositorio del tipo indicado ("HEL", "CON" o "EXT").</summary>
@@ -38,6 +39,7 @@ namespace WebMonster.Models
                 tabla = "HEHEL_HELADO"; columnaCodigo = "HEHEL_CODIGO";
                 columnaCodref = "HEHEL_CODREF"; columnaNombre = "HEHEL_NOMBRE";
                 columnaImagen = "HEHEL_IMAGEN"; columnaActivo = "HEHEL_ACTIVO";
+                columnaPrecio = "HEHEL_PRECIO";
                 prefijo = "HEL-";
             }
             else if (tipo == "CON")
@@ -45,6 +47,7 @@ namespace WebMonster.Models
                 tabla = "HECON_CONO"; columnaCodigo = "HECON_CODIGO";
                 columnaCodref = "HECON_CODREF"; columnaNombre = "HECON_NOMBRE";
                 columnaImagen = "HECON_IMAGEN"; columnaActivo = "HECON_ACTIVO";
+                columnaPrecio = "HECON_PRECIO";
                 prefijo = "CON-";
             }
             else if (tipo == "EXT")
@@ -52,6 +55,7 @@ namespace WebMonster.Models
                 tabla = "HEEXT_EXTRA"; columnaCodigo = "HEEXT_CODIGO";
                 columnaCodref = "HEEXT_CODREF"; columnaNombre = "HEEXT_NOMBRE";
                 columnaImagen = "HEEXT_IMAGEN"; columnaActivo = "HEEXT_ACTIVO";
+                columnaPrecio = "HEEXT_PRECIO";
                 prefijo = "EXT-";
             }
             else
@@ -67,6 +71,7 @@ namespace WebMonster.Models
             {
                 return "SELECT " + columnaCodigo + " AS CODIGO, " + columnaCodref + " AS CODREF, " +
                        columnaNombre + " AS NOMBRE, " + columnaImagen + " AS IMAGEN, " +
+                       columnaPrecio + " AS PRECIO, " +
                        columnaActivo + " AS ACTIVO FROM " + tabla;
             }
         }
@@ -76,8 +81,8 @@ namespace WebMonster.Models
             get
             {
                 return "INSERT INTO " + tabla + " (" + columnaCodigo + ", " + columnaCodref + ", " +
-                       columnaNombre + ", " + columnaImagen + ", " + columnaActivo + ") " +
-                       "VALUES (@codigo, @codref, @nombre, @imagen, @activo)";
+                       columnaNombre + ", " + columnaImagen + ", " + columnaPrecio + ", " + columnaActivo + ") " +
+                       "VALUES (@codigo, @codref, @nombre, @imagen, @precio, @activo)";
             }
         }
 
@@ -86,7 +91,8 @@ namespace WebMonster.Models
             get
             {
                 return "UPDATE " + tabla + " SET " + columnaNombre + " = @nombre, " +
-                       columnaImagen + " = @imagen, " + columnaActivo + " = @activo " +
+                       columnaImagen + " = @imagen, " + columnaPrecio + " = @precio, " +
+                       columnaActivo + " = @activo " +
                        "WHERE " + columnaCodigo + " = @codigo";
             }
         }
@@ -153,7 +159,7 @@ namespace WebMonster.Models
         {
             using (SqlConnection conexion = ConexionBD.Obtener())
             using (SqlCommand comando = new SqlCommand(
-                SqlSeleccion + " WHERE " + columnaActivo + " = 1 AND CODIGO = @codigo ORDER BY CODIGO", conexion))
+                SqlSeleccion + " WHERE " + columnaActivo + " = 1 AND " + columnaCodigo + " = @codigo ORDER BY CODIGO", conexion))
             {
                 comando.Parameters.Add("@codigo", SqlDbType.Int).Value = codigo;
                 using (SqlDataReader lector = comando.ExecuteReader())
@@ -220,18 +226,24 @@ namespace WebMonster.Models
                 comando.Parameters.Add("@codref", SqlDbType.VarChar, 10).Value = opcion.CodRef;
                 comando.Parameters.Add("@nombre", SqlDbType.VarChar, 40).Value = opcion.Nombre;
                 comando.Parameters.Add("@imagen", SqlDbType.VarChar, 255).Value = opcion.Imagen;
+                comando.Parameters.Add("@precio", SqlDbType.Decimal).Value = opcion.Precio;
+                comando.Parameters["@precio"].Precision = 10;
+                comando.Parameters["@precio"].Scale = 2;
                 comando.Parameters.Add("@activo", SqlDbType.Bit).Value = opcion.Activo;
                 comando.ExecuteNonQuery();
             }
         }
 
-        public bool Actualizar(int codigo, string nombre, string imagen, bool activo)
+        public bool Actualizar(int codigo, string nombre, string imagen, bool activo, decimal precio)
         {
             using (SqlConnection conexion = ConexionBD.Obtener())
             using (SqlCommand comando = new SqlCommand(SqlActualizar, conexion))
             {
                 comando.Parameters.Add("@nombre", SqlDbType.VarChar, 40).Value = nombre;
                 comando.Parameters.Add("@imagen", SqlDbType.VarChar, 255).Value = imagen;
+                comando.Parameters.Add("@precio", SqlDbType.Decimal).Value = precio;
+                comando.Parameters["@precio"].Precision = 10;
+                comando.Parameters["@precio"].Scale = 2;
                 comando.Parameters.Add("@activo", SqlDbType.Bit).Value = activo;
                 comando.Parameters.Add("@codigo", SqlDbType.Int).Value = codigo;
                 return comando.ExecuteNonQuery() > 0;
@@ -264,6 +276,7 @@ namespace WebMonster.Models
                 CodRef = Convert.ToString(lector["CODREF"]).Trim(),
                 Nombre = Convert.ToString(lector["NOMBRE"]),
                 Imagen = Convert.ToString(lector["IMAGEN"]),
+                Precio = Convert.ToDecimal(lector["PRECIO"]),
                 Activo = Convert.ToBoolean(lector["ACTIVO"])
             };
         }

@@ -91,7 +91,7 @@ namespace WebMonster.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public ActionResult Guardar(string txtCodigo, string txtNombre, string cmbImagen,
-            string chkActivo, string codigoOriginal, HttpPostedFileBase fotoNueva)
+            string chkActivo, string codigoOriginal, HttpPostedFileBase fotoNueva, string txtPrecio)
         {
             string nombre = Normalizar(txtNombre);
             string imagen = Normalizar(cmbImagen);
@@ -111,6 +111,20 @@ namespace WebMonster.Controllers
                     "El nombre de la opción admite hasta 40 caracteres.");
             }
 
+            // El precio es obligatorio: la factura y el carrito lo usan.
+            decimal? precioLeido = Formateador.Precio(txtPrecio);
+            if (!precioLeido.HasValue)
+            {
+                return DevolverFormulario(null, original,
+                    "Ingrese un precio válido (mayor a 0 y hasta 999.99). Ej.: 1.50");
+            }
+            decimal precio = precioLeido.Value;
+            if (precio <= 0 || precio > 999.99m)
+            {
+                return DevolverFormulario(null, original,
+                    "El precio debe ser mayor a 0 y hasta 999.99.", precio);
+            }
+
             // La imagen puede elegirse del catálogo o subirse desde el equipo.
             if (fotoNueva != null && fotoNueva.ContentLength > 0)
             {
@@ -118,7 +132,7 @@ namespace WebMonster.Controllers
                 string nombreGuardado;
                 if (!GuardarImagenNueva(fotoNueva, nombre, out nombreGuardado, out errorImagen))
                 {
-                    return DevolverFormulario(null, original, errorImagen);
+                    return DevolverFormulario(null, original, errorImagen, precio);
                 }
                 imagen = nombreGuardado;
             }
@@ -126,7 +140,7 @@ namespace WebMonster.Controllers
             if (imagen.Length == 0)
             {
                 return DevolverFormulario(null, original,
-                    "Seleccione la imagen representativa de la opción o suba una nueva.");
+                    "Seleccione la imagen representativa de la opción o suba una nueva.", precio);
             }
 
             try
@@ -140,13 +154,14 @@ namespace WebMonster.Controllers
                     {
                         return DevolverFormulario(null, original,
                             "No se pudo generar un código de referencia para ese nombre: "
-                            + "ya existen todas las combinaciones posibles.");
+                            + "ya existen todas las combinaciones posibles.", precio);
                     }
                     repositorio.Insertar(new OpcionCatalogo
                     {
                         CodRef = codref,
                         Nombre = nombre,
                         Imagen = imagen,
+                        Precio = precio,
                         Activo = activo
                     });
                     TempData[FlashExito] = NombreEntidad + " " + codref + " creado correctamente. "
@@ -160,19 +175,19 @@ namespace WebMonster.Controllers
                         return DevolverFormulario(null, original,
                             "No se encontró la opción con código " + original + ".");
                     }
-                    repositorio.Actualizar(codigo, nombre, imagen, activo);
+                    repositorio.Actualizar(codigo, nombre, imagen, activo, precio);
                     TempData[FlashExito] = NombreEntidad + " " + original + " actualizado correctamente.";
                 }
             }
             catch (SqlException ex)
             {
-                return DevolverFormulario(null, original, MensajeBaseDatos(ex));
+                return DevolverFormulario(null, original, MensajeBaseDatos(ex), precio);
             }
             catch (Exception)
             {
                 return DevolverFormulario(null, original,
                     "No se pudo conectar con la base de datos. "
-                    + "Verifique que SQL Server esté activo y la cadena de conexión en Web.config.");
+                    + "Verifique que SQL Server esté activo y la cadena de conexión en Web.config.", precio);
             }
 
             return RedirectToAction("Index");
@@ -337,10 +352,20 @@ namespace WebMonster.Controllers
 
         private ActionResult DevolverFormulario(OpcionCatalogo opcion, string codigoOriginal, string error)
         {
+            return DevolverFormulario(opcion, codigoOriginal, error, null);
+        }
+
+        private ActionResult DevolverFormulario(OpcionCatalogo opcion, string codigoOriginal,
+            string error, decimal? precio)
+        {
             bool esEdicion = !string.IsNullOrEmpty(codigoOriginal);
             if (opcion == null)
             {
                 opcion = new OpcionCatalogo { Activo = true };
+            }
+            if (precio.HasValue)
+            {
+                opcion.Precio = precio.Value;
             }
             ViewBag.ModoEdicion = esEdicion;
             ViewBag.CodigoOriginal = esEdicion ? codigoOriginal : string.Empty;

@@ -12,5 +12,8 @@ namespace WebMonster.Models
         public string Nombre { get; set; }
         public string Imagen { get; set; }
         public bool Activo { get; set; }
+
+        /// <summary>Precio unitario de la opción en USD (HE*_PRECIO).</summary>
+        public decimal Precio { get; set; }
     }
 }

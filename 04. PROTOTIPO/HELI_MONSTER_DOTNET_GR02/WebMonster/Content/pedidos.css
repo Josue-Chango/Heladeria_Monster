@@ -226,3 +226,46 @@
 
 /* ---------------- Mis pedidos (consulta) ---------------- */
 .fila-pedido-enlace { color: var(--fresa-oscura, #c2185b); font-weight: 700; }
+
+/* ---------- Carrito de compras ---------- */
+.agregar-fila {
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding: 12px 14px;
+    background: var(--crema-oscura, #ffeed9);
+    border: 1px solid var(--borde, #eadfce);
+    border-radius: 12px;
+}
+.agregar-fila .campo-cantidad label,
+.agregar-fila .precio-combo .titulo-mini {
+    display: block;
+    margin-bottom: 4px;
+}
+.agregar-fila input[type='number'] {
+    width: 96px;
+    padding: 8px 10px;
+    border: 1px solid var(--borde, #eadfce);
+    border-radius: 8px;
+    font-size: 14px;
+}
+.agregar-fila .precio-combo strong {
+    font-size: 18px;
+    color: #e6398a;
+}
+.agregar-fila .btn-confirmar {
+    margin-left: auto;
+}
+.extras-grid .precio-extra {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e6398a;
+}
+.contador-carrito {
+    font-size: 14px;
+    color: #7a6a62;
+    font-weight: 400;
+}

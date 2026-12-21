@@ -1,4 +1,5 @@
 @model System.Data.DataSet
+@using WebMonster.Models
 @{
     Layout = null;
     System.Data.DataTable tabla = Model.Tables["Catalogo"];
@@ -33,10 +34,11 @@
         <table class="rp-tabla">
             <thead>
                 <tr>
-                    <th style="width: 16%;">Tipo</th>
-                    <th style="width: 18%;">C&oacute;digo</th>
-                    <th style="width: 16%;">Imagen</th>
+                    <th style="width: 14%;">Tipo</th>
+                    <th style="width: 16%;">C&oacute;digo</th>
+                    <th style="width: 14%;">Imagen</th>
                     <th>Nombre</th>
+                    <th style="width: 12%;">Precio</th>
                     <th style="width: 14%;">Estado</th>
                 </tr>
             </thead>
@@ -48,12 +50,13 @@
                         <td>@fila["CODREF"]</td>
                         <td><img class="rp-mini" src="@Url.Content("~/resources/" + Convert.ToString(fila["IMAGEN"]))" alt="@fila["NOMBRE"]" /></td>
                         <td>@fila["NOMBRE"]</td>
+                        <td style="text-align: right;">@Formateador.Dinero(Convert.ToDecimal(fila["PRECIO"]))</td>
                         <td>@(Convert.ToBoolean(fila["ACTIVO"]) ? "Activa" : "Inactiva")</td>
                     </tr>
                 }
                 @if (tabla.Rows.Count == 0)
                 {
-                    <tr><td colspan="5" class="tabla-vacia">El cat&aacute;logo est&aacute; vac&iacute;o.</td></tr>
+                    <tr><td colspan="6" class="tabla-vacia">El cat&aacute;logo est&aacute; vac&iacute;o.</td></tr>
                 }
             </tbody>
         </table>

@@ -1,0 +1,11 @@
+Rol: Administrador
+username: admin
+password: Admin123
+
+Rol:Cliente
+Username: cliente1
+password: Cliente123
+
+Rol: Vendedor
+Username: vende1
+Password: Vende123

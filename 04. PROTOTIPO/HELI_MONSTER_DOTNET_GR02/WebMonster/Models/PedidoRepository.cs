@@ -9,10 +9,17 @@ namespace WebMonster.Models
     /// <summary>
     /// Acceso a datos de los PEDIDOS (HEPED_PEDIDO) del SIHM.
     ///
-    /// Confirmación (CU-006): guarda en UNA transacción la actualización del
-    /// cliente autenticado, el pedido, sus extras, la fotografía opcional y
-    /// el evento de trazabilidad (RF-HEL-019 a RF-HEL-023, RN-029, RN-030).
-    /// Si algo falla, se ejecuta ROLLBACK y no queda pedido parcial.
+    /// Un pedido es una cabecera (HEPED_PEDIDO) con una o varias líneas
+    /// (HEPLD_PEDIDO_LINEA): cada línea es un combo (helado + cono) con
+    /// cantidad y precio unitario congelado al confirmar, más sus extras
+    /// (HEPXE_PEDIDO_EXTRA, atados a la línea y también con precio
+    /// congelado). Así una compra con carrito genera UNA sola factura.
+    ///
+    /// Confirmación (CU-006): guarda en UNA transacción la actualización
+    /// del cliente autenticado, el pedido, sus líneas, los extras de cada
+    /// línea, la fotografía opcional y el evento de trazabilidad
+    /// (RF-HEL-019 a RF-HEL-023, RN-029, RN-030). Si algo falla, se
+    /// ejecuta ROLLBACK y no queda pedido parcial.
     ///
     /// Consulta (CU-007): el resumen se lee por identificador y SIEMPRE
     /// filtrando por el cliente de la cuenta autenticada (RF-HEL-034,
@@ -20,12 +27,17 @@ namespace WebMonster.Models
     /// </summary>
     public class PedidoRepository
     {
-        private const string SqlSiguienteCodigo =
+        private const string SqlSiguientePedido =
             "SELECT ISNULL(MAX(HEPED_CODIGO), 0) + 1 FROM HEPED_PEDIDO";
+        private const string SqlSiguienteLinea =
+            "SELECT ISNULL(MAX(HEPLD_CODIGO), 0) + 1 FROM HEPLD_PEDIDO_LINEA";
+
+        /// <summary>Cantidad máxima de unidades por línea del carrito.</summary>
+        public const int MaxCantidadLinea = 99;
 
         /// <summary>
-        /// Confirma un pedido completo en una única transacción.
-        /// Devuelve el identificador del pedido confirmado.
+        /// Confirma un pedido completo (cabecera + líneas + extras) en una
+        /// única transacción. Devuelve el identificador del pedido.
         /// </summary>
         public long Registrar(PedidoNuevo datos)
         {
@@ -78,25 +90,65 @@ namespace WebMonster.Models
                 }
             }
 
-            // 2. Validar el catálogo en el SERVIDOR: helado, cono y extras
-            //    deben existir y estar activos (RF-HEL-016, RN-007, RN-017).
-            ValidarCatalogo(conexion, transaccion, "HEHEL_HELADO", "HEHEL_CODIGO", datos.CodHelado,
-                "El sabor de helado seleccionado ya no está disponible.");
-            ValidarCatalogo(conexion, transaccion, "HECON_CONO", "HECON_CODIGO", datos.CodCono,
-                "El sabor de cono seleccionado ya no está disponible.");
-
-            HashSet<int> extras = new HashSet<int>();
-            if (datos.CodigosExtras != null)
+            // 2. Validar y calcular cada línea en el SERVIDOR: los códigos
+            //    deben existir y estar activos y los precios SIEMPRE se
+            //    leen de la base, nunca del navegador (RF-HEL-016, RN-007,
+            //    RN-017, RN-024).
+            List<LineaConfirmada> lineas = new List<LineaConfirmada>();
+            foreach (ItemCarrito item in datos.Lineas ?? new List<ItemCarrito>())
             {
-                foreach (int codigo in datos.CodigosExtras)
+                if (item == null)
                 {
-                    extras.Add(codigo); // Un extra no se registra dos veces (RN-005).
+                    continue;
                 }
+                if (item.Cantidad < 1 || item.Cantidad > MaxCantidadLinea)
+                {
+                    throw new ExcepcionNegocio(
+                        "La cantidad de cada ítem debe estar entre 1 y " + MaxCantidadLinea + ".");
+                }
+
+                decimal precioHelado = PrecioActivo(conexion, transaccion,
+                    "HEHEL_HELADO", "HEHEL_CODIGO", "HEHEL_PRECIO", item.CodHelado,
+                    "Uno de los sabores de helado del carrito ya no está disponible.");
+                decimal precioCono = PrecioActivo(conexion, transaccion,
+                    "HECON_CONO", "HECON_CODIGO", "HECON_PRECIO", item.CodCono,
+                    "Uno de los sabores de cono del carrito ya no está disponible.");
+
+                // Un extra no se registra dos veces en la misma línea (RN-005).
+                Dictionary<int, decimal> extras = new Dictionary<int, decimal>();
+                if (item.CodigosExtras != null)
+                {
+                    foreach (int codigo in item.CodigosExtras)
+                    {
+                        if (!extras.ContainsKey(codigo))
+                        {
+                            extras.Add(codigo, 0);
+                        }
+                    }
+                }
+                List<KeyValuePair<int, decimal>> extrasOrdenados =
+                    new List<KeyValuePair<int, decimal>>(extras);
+                foreach (KeyValuePair<int, decimal> extra in extrasOrdenados)
+                {
+                    decimal precioExtra = PrecioActivo(conexion, transaccion,
+                        "HEEXT_EXTRA", "HEEXT_CODIGO", "HEEXT_PRECIO", extra.Key,
+                        "Uno de los extras del carrito ya no está disponible.");
+                    extras[extra.Key] = precioExtra;
+                }
+
+                lineas.Add(new LineaConfirmada
+                {
+                    CodHelado = item.CodHelado,
+                    CodCono = item.CodCono,
+                    Cantidad = item.Cantidad,
+                    PrecioUnitario = precioHelado + precioCono,
+                    Extras = extras
+                });
             }
-            foreach (int codigo in extras)
+            if (lineas.Count == 0)
             {
-                ValidarCatalogo(conexion, transaccion, "HEEXT_EXTRA", "HEEXT_CODIGO", codigo,
-                    "Uno de los extras seleccionados ya no está disponible.");
+                throw new ExcepcionNegocio(
+                    "El carrito está vacío: agregue al menos un helado antes de confirmar el pedido.");
             }
 
             // 3. Actualizar los datos de contacto del cliente autenticado
@@ -104,22 +156,20 @@ namespace WebMonster.Models
             ClienteRepository.ActualizarContacto(conexion, transaccion, datos.CodCliente,
                 datos.Nombre, datos.Apellido, datos.Correo, datos.Cedula);
 
-            // 4. Insertar el pedido con identificador y fecha del servidor
-            //    (RF-HEL-019, RN-025, RN-026).
+            // 4. Insertar la cabecera del pedido con identificador y fecha
+            //    del servidor (RF-HEL-019, RN-025, RN-026).
             long codigoPedido;
-            using (SqlCommand comando = new SqlCommand(SqlSiguienteCodigo, conexion, transaccion))
+            using (SqlCommand comando = new SqlCommand(SqlSiguientePedido, conexion, transaccion))
             {
                 codigoPedido = Convert.ToInt64(comando.ExecuteScalar());
             }
             using (SqlCommand comando = new SqlCommand(
-                "INSERT INTO HEPED_PEDIDO (HEPED_CODIGO, HECLI_CODIGO, HEHEL_CODIGO, HECON_CODIGO, " +
-                "HEPED_FECCON, HEPED_OBSERV) VALUES (@codigo, @cliente, @helado, @cono, GETDATE(), @observ)",
+                "INSERT INTO HEPED_PEDIDO (HEPED_CODIGO, HECLI_CODIGO, HEPED_FECCON, HEPED_OBSERV) " +
+                "VALUES (@codigo, @cliente, GETDATE(), @observ)",
                 conexion, transaccion))
             {
                 comando.Parameters.Add("@codigo", SqlDbType.BigInt).Value = codigoPedido;
                 comando.Parameters.Add("@cliente", SqlDbType.BigInt).Value = datos.CodCliente;
-                comando.Parameters.Add("@helado", SqlDbType.Int).Value = datos.CodHelado;
-                comando.Parameters.Add("@cono", SqlDbType.Int).Value = datos.CodCono;
                 comando.Parameters.Add("@observ", SqlDbType.VarChar, 250).Value =
                     (object)datos.Observaciones ?? DBNull.Value;
                 comando.ExecuteNonQuery();
@@ -150,43 +200,82 @@ namespace WebMonster.Models
                 }
             }
 
-            // 6. Insertar los extras seleccionados, una fila por extra (RF-HEL-020).
-            foreach (int codigoExtra in extras)
+            // 6. Insertar las líneas del carrito y los extras de cada una
+            //    (RF-HEL-020). El precio queda congelado: cambios futuros
+            //    del catálogo no alteran pedidos ya confirmados.
+            int items = 0;
+            foreach (LineaConfirmada linea in lineas)
             {
+                long codigoLinea;
+                using (SqlCommand comando = new SqlCommand(SqlSiguienteLinea, conexion, transaccion))
+                {
+                    codigoLinea = Convert.ToInt64(comando.ExecuteScalar());
+                }
                 using (SqlCommand comando = new SqlCommand(
-                    "INSERT INTO HEPXE_PEDIDO_EXTRA (HEEXT_CODIGO, HEPED_CODIGO, HEPXE_FECREG) " +
-                    "VALUES (@extra, @pedido, GETDATE())",
+                    "INSERT INTO HEPLD_PEDIDO_LINEA (HEPLD_CODIGO, HEPED_CODIGO, HEHEL_CODIGO, " +
+                    "HECON_CODIGO, HEPLD_CANTIDAD, HEPLD_PRECIO) " +
+                    "VALUES (@linea, @pedido, @helado, @cono, @cantidad, @precio)",
                     conexion, transaccion))
                 {
-                    comando.Parameters.Add("@extra", SqlDbType.Int).Value = codigoExtra;
+                    comando.Parameters.Add("@linea", SqlDbType.BigInt).Value = codigoLinea;
                     comando.Parameters.Add("@pedido", SqlDbType.BigInt).Value = codigoPedido;
+                    comando.Parameters.Add("@helado", SqlDbType.Int).Value = linea.CodHelado;
+                    comando.Parameters.Add("@cono", SqlDbType.Int).Value = linea.CodCono;
+                    comando.Parameters.Add("@cantidad", SqlDbType.Int).Value = linea.Cantidad;
+                    comando.Parameters.Add("@precio", SqlDbType.Decimal).Value = linea.PrecioUnitario;
+                    comando.Parameters["@precio"].Precision = 10;
+                    comando.Parameters["@precio"].Scale = 2;
                     comando.ExecuteNonQuery();
                 }
+
+                foreach (KeyValuePair<int, decimal> extra in linea.Extras)
+                {
+                    using (SqlCommand comando = new SqlCommand(
+                        "INSERT INTO HEPXE_PEDIDO_EXTRA (HEEXT_CODIGO, HEPLD_CODIGO, HEPXE_PRECIO, HEPXE_FECREG) " +
+                        "VALUES (@extra, @linea, @precio, GETDATE())",
+                        conexion, transaccion))
+                    {
+                        comando.Parameters.Add("@extra", SqlDbType.Int).Value = extra.Key;
+                        comando.Parameters.Add("@linea", SqlDbType.BigInt).Value = codigoLinea;
+                        comando.Parameters.Add("@precio", SqlDbType.Decimal).Value = extra.Value;
+                        comando.Parameters["@precio"].Precision = 10;
+                        comando.Parameters["@precio"].Scale = 2;
+                        comando.ExecuteNonQuery();
+                    }
+                }
+
+                items += linea.Cantidad;
             }
 
             // 7. Evento de trazabilidad del registro (RF-HEL-031).
             RegistrarEvento(conexion, transaccion, codigoPedido, "CONFIRMADO",
                 "Pedido " + codigoPedido + " confirmado por la cuenta autenticada"
                 + (nombreFotografia != null ? " con fotografía " + nombreFotografia : "")
-                + "; extras: " + extras.Count);
+                + "; líneas: " + lineas.Count + "; items: " + items);
 
             return codigoPedido;
         }
 
-        /// <summary>Comprueba que una opción del catálogo exista y esté activa.</summary>
-        private void ValidarCatalogo(SqlConnection conexion, SqlTransaction transaccion,
-                string tabla, string columnaCodigo, int codigo, string mensaje)
+        /// <summary>
+        /// Comprueba que una opción del catálogo exista y esté activa, y
+        /// devuelve su precio vigente (nunca se confía en el precio del
+        /// navegador).
+        /// </summary>
+        private decimal PrecioActivo(SqlConnection conexion, SqlTransaction transaccion,
+                string tabla, string columnaCodigo, string columnaPrecio, int codigo, string mensaje)
         {
             using (SqlCommand comando = new SqlCommand(
-                "SELECT COUNT(*) FROM " + tabla +
+                "SELECT " + columnaPrecio + " FROM " + tabla +
                 " WHERE " + columnaCodigo + " = @codigo AND " + columnaActivo(tabla) + " = 1",
                 conexion, transaccion))
             {
                 comando.Parameters.Add("@codigo", SqlDbType.Int).Value = codigo;
-                if (Convert.ToInt32(comando.ExecuteScalar()) == 0)
+                object precio = comando.ExecuteScalar();
+                if (precio == null)
                 {
                     throw new ExcepcionNegocio(mensaje);
                 }
+                return Convert.ToDecimal(precio);
             }
         }
 
@@ -232,9 +321,10 @@ namespace WebMonster.Models
         }
 
         /// <summary>
-        /// Lee el resumen del pedido por identificador, SIEMPRE filtrando por
-        /// el cliente de la cuenta autenticada (RF-HEL-034). Devuelve null si
-        /// el pedido no existe o no pertenece a la cuenta (RN-035).
+        /// Lee la cabecera del pedido por identificador, SIEMPRE filtrando
+        /// por el cliente de la cuenta autenticada (RF-HEL-034). Devuelve
+        /// null si el pedido no existe o no pertenece a la cuenta (RN-035).
+        /// Las líneas se cargan aparte con LineasDePedido.
         /// </summary>
         public ResumenPedido BuscarResumen(long codigoPedido, long codClienteSesion)
         {
@@ -243,13 +333,9 @@ namespace WebMonster.Models
                 string sql =
                     "SELECT p.HEPED_CODIGO, p.HEPED_FECCON, p.HEPED_OBSERV, " +
                     "       cl.HECLI_NOMBRE, cl.HECLI_APELLI, cl.HECLI_CORREO, cl.HECLI_CEDULA, cl.HECLI_FOTO, " +
-                    "       h.HEHEL_NOMBRE, h.HEHEL_CODREF, h.HEHEL_IMAGEN, " +
-                    "       c.HECON_NOMBRE, c.HECON_CODREF, c.HECON_IMAGEN, " +
                     "       f.HEFOT_CODIGO, f.HEFOT_NOMALM, f.HEFOT_RUTA, f.HEFOT_MIME, f.HEFOT_TAMBYT, f.HEFOT_FECCAR " +
                     "FROM HEPED_PEDIDO p " +
                     "INNER JOIN HECLI_CLIENTE cl ON cl.HECLI_CODIGO = p.HECLI_CODIGO " +
-                    "INNER JOIN HEHEL_HELADO h ON h.HEHEL_CODIGO = p.HEHEL_CODIGO " +
-                    "INNER JOIN HECON_CONO c ON c.HECON_CODIGO = p.HECON_CODIGO " +
                     "LEFT JOIN HEFOT_FOTOGRAFIA f ON f.HEPED_CODIGO = p.HEPED_CODIGO " +
                     "WHERE p.HEPED_CODIGO = @pedido AND p.HECLI_CODIGO = @cliente";
 
@@ -281,13 +367,7 @@ namespace WebMonster.Models
                 CorreoCliente = Leer(lector, "HECLI_CORREO"),
                 CedulaCliente = Leer(lector, "HECLI_CEDULA"),
                 FotoCliente = Leer(lector, "HECLI_FOTO"),
-                HeladoNombre = Leer(lector, "HEHEL_NOMBRE"),
-                HeladoCodRef = Leer(lector, "HEHEL_CODREF"),
-                HeladoImagen = Leer(lector, "HEHEL_IMAGEN"),
-                ConoNombre = Leer(lector, "HECON_NOMBRE"),
-                ConoCodRef = Leer(lector, "HECON_CODREF"),
-                ConoImagen = Leer(lector, "HECON_IMAGEN"),
-                Extras = new List<OpcionCatalogo>()
+                Lineas = new List<LineaPedido>()
             };
 
             object codigoFoto = lector["HEFOT_CODIGO"];
@@ -307,37 +387,83 @@ namespace WebMonster.Models
         }
 
         /// <summary>
-        /// Carga los extras del pedido (RN-006: solo los seleccionados).
-        /// Se llama después de MapearResumen con la misma conexión.
+        /// Carga las líneas confirmadas de un pedido con sus extras
+        /// (HEPLD_PEDIDO_LINEA + HEPXE_PEDIDO_EXTRA), con los precios
+        /// congelados al momento de la confirmación.
         /// </summary>
-        public List<OpcionCatalogo> ExtrasDePedido(long codigoPedido)
+        public List<LineaPedido> LineasDePedido(long codigoPedido)
         {
-            List<OpcionCatalogo> extras = new List<OpcionCatalogo>();
+            List<LineaPedido> lineas = new List<LineaPedido>();
+            Dictionary<long, LineaPedido> indice = new Dictionary<long, LineaPedido>();
             using (SqlConnection conexion = ConexionBD.Obtener())
-            using (SqlCommand comando = new SqlCommand(
-                "SELECT e.HEEXT_CODIGO, e.HEEXT_CODREF, e.HEEXT_NOMBRE, e.HEEXT_IMAGEN " +
-                "FROM HEPXE_PEDIDO_EXTRA px " +
-                "INNER JOIN HEEXT_EXTRA e ON e.HEEXT_CODIGO = px.HEEXT_CODIGO " +
-                "WHERE px.HEPED_CODIGO = @pedido " +
-                "ORDER BY e.HEEXT_CODIGO", conexion))
             {
-                comando.Parameters.Add("@pedido", SqlDbType.BigInt).Value = codigoPedido;
-                using (SqlDataReader lector = comando.ExecuteReader())
+                using (SqlCommand comando = new SqlCommand(
+                    "SELECT l.HEPLD_CODIGO, l.HEPLD_CANTIDAD, l.HEPLD_PRECIO, " +
+                    "       h.HEHEL_NOMBRE, h.HEHEL_CODREF, h.HEHEL_IMAGEN, " +
+                    "       c.HECON_NOMBRE, c.HECON_CODREF, c.HECON_IMAGEN " +
+                    "FROM HEPLD_PEDIDO_LINEA l " +
+                    "INNER JOIN HEHEL_HELADO h ON h.HEHEL_CODIGO = l.HEHEL_CODIGO " +
+                    "INNER JOIN HECON_CONO c ON c.HECON_CODIGO = l.HECON_CODIGO " +
+                    "WHERE l.HEPED_CODIGO = @pedido " +
+                    "ORDER BY l.HEPLD_CODIGO", conexion))
                 {
-                    while (lector.Read())
+                    comando.Parameters.Add("@pedido", SqlDbType.BigInt).Value = codigoPedido;
+                    using (SqlDataReader lector = comando.ExecuteReader())
                     {
-                        extras.Add(new OpcionCatalogo
+                        while (lector.Read())
                         {
-                            Codigo = Convert.ToInt32(lector["HEEXT_CODIGO"]),
-                            CodRef = Leer(lector, "HEEXT_CODREF"),
-                            Nombre = Leer(lector, "HEEXT_NOMBRE"),
-                            Imagen = Leer(lector, "HEEXT_IMAGEN"),
-                            Activo = true
-                        });
+                            LineaPedido linea = new LineaPedido
+                            {
+                                Codigo = Convert.ToInt64(lector["HEPLD_CODIGO"]),
+                                Cantidad = Convert.ToInt32(lector["HEPLD_CANTIDAD"]),
+                                PrecioUnitario = Convert.ToDecimal(lector["HEPLD_PRECIO"]),
+                                HeladoNombre = Leer(lector, "HEHEL_NOMBRE"),
+                                HeladoCodRef = Leer(lector, "HEHEL_CODREF"),
+                                HeladoImagen = Leer(lector, "HEHEL_IMAGEN"),
+                                ConoNombre = Leer(lector, "HECON_NOMBRE"),
+                                ConoCodRef = Leer(lector, "HECON_CODREF"),
+                                ConoImagen = Leer(lector, "HECON_IMAGEN"),
+                                Extras = new List<OpcionCatalogo>()
+                            };
+                            lineas.Add(linea);
+                            indice.Add(linea.Codigo, linea);
+                        }
+                    }
+                }
+
+                using (SqlCommand comando = new SqlCommand(
+                    "SELECT px.HEPLD_CODIGO, e.HEEXT_CODIGO, e.HEEXT_CODREF, e.HEEXT_NOMBRE, " +
+                    "       e.HEEXT_IMAGEN, px.HEPXE_PRECIO " +
+                    "FROM HEPXE_PEDIDO_EXTRA px " +
+                    "INNER JOIN HEEXT_EXTRA e ON e.HEEXT_CODIGO = px.HEEXT_CODIGO " +
+                    "INNER JOIN HEPLD_PEDIDO_LINEA l ON l.HEPLD_CODIGO = px.HEPLD_CODIGO " +
+                    "WHERE l.HEPED_CODIGO = @pedido " +
+                    "ORDER BY px.HEPLD_CODIGO, e.HEEXT_CODIGO", conexion))
+                {
+                    comando.Parameters.Add("@pedido", SqlDbType.BigInt).Value = codigoPedido;
+                    using (SqlDataReader lector = comando.ExecuteReader())
+                    {
+                        while (lector.Read())
+                        {
+                            long codigoLinea = Convert.ToInt64(lector["HEPLD_CODIGO"]);
+                            LineaPedido linea;
+                            if (indice.TryGetValue(codigoLinea, out linea))
+                            {
+                                linea.Extras.Add(new OpcionCatalogo
+                                {
+                                    Codigo = Convert.ToInt32(lector["HEEXT_CODIGO"]),
+                                    CodRef = Leer(lector, "HEEXT_CODREF"),
+                                    Nombre = Leer(lector, "HEEXT_NOMBRE"),
+                                    Imagen = Leer(lector, "HEEXT_IMAGEN"),
+                                    Precio = Convert.ToDecimal(lector["HEPXE_PRECIO"]),
+                                    Activo = true
+                                });
+                            }
+                        }
                     }
                 }
             }
-            return extras;
+            return lineas;
         }
 
         /// <summary>Pedidos del cliente autenticado (consulta, CU-007).</summary>
@@ -348,7 +474,7 @@ namespace WebMonster.Models
                 comando => comando.Parameters.Add("@cliente", SqlDbType.BigInt).Value = codCliente);
         }
 
-        /// <summary>Todos los pedidos (reporte de pedidos).</summary>
+        /// <summary>Todos los pedidos (reporte de pedidos / facturación).</summary>
         public List<PedidoListado> ListarTodos(int limite = 200)
         {
             List<PedidoListado> lista = ListarBase("");
@@ -359,18 +485,19 @@ namespace WebMonster.Models
             return lista;
         }
 
+        /// <summary>
+        /// Lista de pedidos con el resumen agregado de sus líneas (detalle,
+        /// cantidad de ítems y total), calculado en dos consultas simples.
+        /// </summary>
         private List<PedidoListado> ListarBase(string filtro, Action<SqlCommand> agregarParametros = null)
         {
             List<PedidoListado> lista = new List<PedidoListado>();
+            Dictionary<long, PedidoListado> indice = new Dictionary<long, PedidoListado>();
             string sql =
                 "SELECT p.HEPED_CODIGO, p.HEPED_FECCON, p.HEPED_OBSERV, " +
-                "       cl.HECLI_CODIGO, CONCAT(cl.HECLI_NOMBRE, ' ', cl.HECLI_APELLI) AS CLIENTE, " +
-                "       h.HEHEL_NOMBRE, c.HECON_NOMBRE, " +
-                "       (SELECT COUNT(*) FROM HEPXE_PEDIDO_EXTRA px WHERE px.HEPED_CODIGO = p.HEPED_CODIGO) AS EXTRAS_N " +
+                "       cl.HECLI_CODIGO, CONCAT(cl.HECLI_NOMBRE, ' ', cl.HECLI_APELLI) AS CLIENTE " +
                 "FROM HEPED_PEDIDO p " +
                 "INNER JOIN HECLI_CLIENTE cl ON cl.HECLI_CODIGO = p.HECLI_CODIGO " +
-                "INNER JOIN HEHEL_HELADO h ON h.HEHEL_CODIGO = p.HEHEL_CODIGO " +
-                "INNER JOIN HECON_CONO c ON c.HECON_CODIGO = p.HECON_CODIGO " +
                 filtro +
                 " ORDER BY p.HEPED_FECCON DESC, p.HEPED_CODIGO DESC";
 
@@ -385,17 +512,63 @@ namespace WebMonster.Models
                 {
                     while (lector.Read())
                     {
-                        lista.Add(new PedidoListado
+                        PedidoListado pedido = new PedidoListado
                         {
                             Codigo = Convert.ToInt64(lector["HEPED_CODIGO"]),
                             FechaConfirmacion = Convert.ToDateTime(lector["HEPED_FECCON"]),
                             CodCliente = Convert.ToInt64(lector["HECLI_CODIGO"]),
                             NombreCliente = Leer(lector, "CLIENTE"),
-                            HeladoNombre = Leer(lector, "HEHEL_NOMBRE"),
-                            ConoNombre = Leer(lector, "HECON_NOMBRE"),
-                            CantidadExtras = Convert.ToInt32(lector["EXTRAS_N"]),
-                            Observaciones = Leer(lector, "HEPED_OBSERV")
-                        });
+                            Observaciones = Leer(lector, "HEPED_OBSERV"),
+                            LineasTexto = "",
+                            CantidadItems = 0
+                        };
+                        lista.Add(pedido);
+                        indice.Add(pedido.Codigo, pedido);
+                    }
+                }
+
+                // Líneas de los pedidos listados con su precio de combo y
+                // la suma de precios de extras de la línea.
+                using (SqlCommand comandoLineas = new SqlCommand(
+                    "SELECT l.HEPED_CODIGO, l.HEPLD_CANTIDAD, l.HEPLD_PRECIO, " +
+                    "       h.HEHEL_NOMBRE, c.HECON_NOMBRE, " +
+                    "       (SELECT ISNULL(SUM(px.HEPXE_PRECIO), 0) FROM HEPXE_PEDIDO_EXTRA px " +
+                    "        WHERE px.HEPLD_CODIGO = l.HEPLD_CODIGO) AS EXTRAS_PRECIO, " +
+                    "       (SELECT COUNT(*) FROM HEPXE_PEDIDO_EXTRA px " +
+                    "        WHERE px.HEPLD_CODIGO = l.HEPLD_CODIGO) AS EXTRAS_N " +
+                    "FROM HEPLD_PEDIDO_LINEA l " +
+                    "INNER JOIN HEHEL_HELADO h ON h.HEHEL_CODIGO = l.HEHEL_CODIGO " +
+                    "INNER JOIN HECON_CONO c ON c.HECON_CODIGO = l.HECON_CODIGO " +
+                    "ORDER BY l.HEPLD_CODIGO", conexion))
+                using (SqlDataReader lectorLineas = comandoLineas.ExecuteReader())
+                {
+                    StringBuilder texto;
+                    while (lectorLineas.Read())
+                    {
+                        long codigoPedido = Convert.ToInt64(lectorLineas["HEPED_CODIGO"]);
+                        PedidoListado pedido;
+                        if (!indice.TryGetValue(codigoPedido, out pedido))
+                        {
+                            continue;
+                        }
+                        int cantidad = Convert.ToInt32(lectorLineas["HEPLD_CANTIDAD"]);
+                        decimal precioExtras = Convert.ToDecimal(lectorLineas["EXTRAS_PRECIO"]);
+                        int numeroExtras = Convert.ToInt32(lectorLineas["EXTRAS_N"]);
+                        pedido.CantidadItems += cantidad;
+                        pedido.Total += (Convert.ToDecimal(lectorLineas["HEPLD_PRECIO"]) + precioExtras) * cantidad;
+
+                        texto = new StringBuilder();
+                        if (pedido.LineasTexto.Length > 0)
+                        {
+                            texto.Append(pedido.LineasTexto).Append("; ");
+                        }
+                        texto.Append(cantidad).Append("× ").Append(Leer(lectorLineas, "HEHEL_NOMBRE"))
+                             .Append(" con ").Append(Leer(lectorLineas, "HECON_NOMBRE"));
+                        if (numeroExtras > 0)
+                        {
+                            texto.Append(" (").Append(numeroExtras).Append(" extras)");
+                        }
+                        pedido.LineasTexto = texto.ToString();
                     }
                 }
             }
@@ -442,6 +615,16 @@ namespace WebMonster.Models
         {
             object valor = lector[columna];
             return valor == DBNull.Value ? null : Convert.ToString(valor);
+        }
+
+        /// <summary>Datos ya validados de una línea lista para insertar.</summary>
+        private class LineaConfirmada
+        {
+            public int CodHelado { get; set; }
+            public int CodCono { get; set; }
+            public int Cantidad { get; set; }
+            public decimal PrecioUnitario { get; set; }
+            public Dictionary<int, decimal> Extras { get; set; }
         }
     }
 }
