@@ -955,7 +955,7 @@ ColnFKName=%.3:PARENT%_%COLUMN%
 ColnFKNameUse=No</a:ModelOptionsText>
 <a:Author>Grupo 02</a:Author>
 <a:Version>1.0</a:Version>
-<a:RepositoryFilename>C:\Users\Usuario\Desktop\Web Avanzada\SIHM\secuencias_heladeria\diagramas_individuales\SD_CU_008_Cerrar_sesion.oom</a:RepositoryFilename>
+<a:RepositoryFilename>%[PRJ_ROOT_DIR]%\SD_CU_008_Cerrar_sesion.oom</a:RepositoryFilename>
 <c:ObjectLanguage>
 <o:Shortcut Id="o3">
 <a:ObjectID>E7401212-641F-4841-B8A1-199FC0565D40</a:ObjectID>
@@ -1566,7 +1566,7 @@ DESTINATION 0 Arial,12,N</a:FontList>
 </o:MessageSymbol>
 <o:MessageSymbol Id="o28">
 <a:CenterTextOffset>(0, 4200)</a:CenterTextOffset>
-<a:Rect>((84000,-44825), (104630,-37781))</a:Rect>
+<a:Rect>((84000,-44825), (105020,-37781))</a:Rect>
 <a:ListOfPoints>((84000,-42600),(95000,-42600),(95000,-44600),(84000,-44600))</a:ListOfPoints>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>0</a:LineColor>
@@ -1649,7 +1649,7 @@ DESTINATION 0 Arial,12,N</a:FontList>
 </o:MessageSymbol>
 <o:MessageSymbol Id="o36">
 <a:CenterTextOffset>(0, 4200)</a:CenterTextOffset>
-<a:Rect>((48000,-74025), (68870,-66981))</a:Rect>
+<a:Rect>((48000,-74025), (69260,-66981))</a:Rect>
 <a:ListOfPoints>((48000,-71800),(59000,-71800),(59000,-73800),(48000,-73800))</a:ListOfPoints>
 <a:ArrowStyle>1</a:ArrowStyle>
 <a:LineColor>0</a:LineColor>
